@@ -1,70 +1,79 @@
-## What it does
+## 它做什么
 
-`writing-for-agents` is the reference for writing agent-facing documents: a skill, an `AGENTS.md` or `CLAUDE.md`, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), a runtime prompt, a README, any doc an [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reads. The format differs, but the writing does not. The same levers make each one predictable, so the agent follows the same *process* on every run (not necessarily to the same output).
+`writing-for-agents` 是撰写面向 agent 文档的参考：一个 skill、一份 `AGENTS.md` 或 `CLAUDE.md`、一份[规格](https://www.aihero.dev/ai-coding-dictionary/spec)、一条运行时提示词、一份 README，以及任何 [agent](https://www.aihero.dev/ai-coding-dictionary/agent) 会读的文档。格式各不相同，写法却一致。同样的杠杆让每一份文档都变得可预测，从而让 agent 在每次运行中都遵循同一套*流程*（不一定是同样的输出）。
 
-Its default fix is to delete, not to explain. Ask an agent to write instructions for another agent and it spends most of its words explaining what the [model](https://www.aihero.dev/ai-coding-dictionary/model) already knows. Each of those lines is a **no-op**: it costs [context](https://www.aihero.dev/ai-coding-dictionary/context) and changes no behaviour. This reference helps you find them, so it is as useful on a document you already have as on a blank file.
+它的默认修法是删除，而不是解释。你让一个 agent 为另一个 agent 写指令，它会把大半篇幅用来解释[模型](https://www.aihero.dev/ai-coding-dictionary/model)早就知道的东西。其中每一行都是**空操作**：它消耗[上下文](https://www.aihero.dev/ai-coding-dictionary/context)却不改变任何行为。这份参考帮你找出它们，所以它对一份已有的文档和对一个空白文件同样有用。
 
-It was called `writing-great-skills` until v1.1. The new name fits what it always was. Almost none of it is specific to skills. The skill-only mechanics (frontmatter, the model- versus user-invoked choice, router skills) live in a linked `SKILL-MECHANICS.md` that you read only when the document in front of you is a skill.
+在 v1.1 之前它叫 `writing-great-skills`。新名字更贴合它一直以来的样子。它几乎没有什么是 skill 专有的。那些只属于 skill 的机制（frontmatter、模型调用与用户调用的选择、路由 skill）放在一份链接的 `SKILL-MECHANICS.md` 里，只有当你面前的文档是一个 skill 时才去读它。
 
-## When to reach for it
+## 何时使用
 
-Type `/writing-for-agents`, or the agent reaches for it on its own when you're creating or editing a skill, or modifying `AGENTS.md` or `CLAUDE.md`.
+输入 `/writing-for-agents`，或者当你正在创建或编辑一个 skill、修改 `AGENTS.md` 或 `CLAUDE.md` 时，agent 会自己使用它。
 
-Reach for it by hand for everything else an agent reads: your docs, specs and [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket), system and [AFK](https://www.aihero.dev/ai-coding-dictionary/afk) prompts. The test is one question: does an agent read this? It does not matter how the agent gets the document: a pointer names it, a human pastes it, or it is in the repo. To find out what a codebase contains, use [grill-with-docs](https://aihero.dev/skills-grill-with-docs). This reference controls how a document reads, not what it knows.
+其他所有 agent 会读的东西，你手动使用它：你的文档、规格和[工单](https://www.aihero.dev/ai-coding-dictionary/ticket)，系统提示词和 [AFK](https://www.aihero.dev/ai-coding-dictionary/afk) 提示词。判断标准只有一个问题：agent 会读这个吗？agent 如何拿到文档并不重要：由指针点名、由人粘贴，或者它就在仓库里。想知道一个代码库里有什么，用 [grill-with-docs](https://aihero.dev/skills-grill-with-docs)。这份参考管的是文档如何被读，不是它知道什么。
 
-## The two loads
+## 两种负载
 
-The central idea is two budgets that every document and pointer spends:
+核心概念是每份文档和每个指针都会花掉的两份预算：
 
-- **Context load**: the cost of always-loaded material on the agent's window: an `AGENTS.md` line, a skill description, anything sitting in context every [turn](https://www.aihero.dev/ai-coding-dictionary/turn) whether or not it fires.
-- **Cognitive load**: the cost to you of remembering which documents exist and when to reach for each. You are the index. Do not try to minimise this cost, because it is the price of human agency.
+- **上下文负载**：常驻材料在 agent 窗口上的成本：一行 `AGENTS.md`、一句 skill description，以及任何每个[回合](https://www.aihero.dev/ai-coding-dictionary/turn)都待在上下文里、无论是否触发的东西。
+- **认知负载**：你要记住存在哪些文档、何时使用每一份所要付出的成本。你就是索引。不要试图把这个成本降到最低，因为它是人的能动性的代价。
 
-Once you think in these two loads, most authoring decisions (split or don't, inline or disclose, point or push) become the same trade made in different places.
+一旦你用这两种负载来思考，大多数写作决策（拆还是不拆、内联还是披露、指向还是推送）就都变成同一个取舍在不同地方的体现。
 
-## The levers
+## 杠杆
 
-- **[Context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer)**: the reference held in context that names out-of-context material and encodes when to reach it. A skill description and an `AGENTS.md` line naming a doc are the same thing. The pointer's *wording*, not its target, decides how reliably the agent follows it.
-- **Information hierarchy**: the ladder from in-file step, to in-file reference, to disclosed reference behind a pointer. **[Progressive disclosure](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)** is moving material down that ladder so the top stays easy to read.
-- **Completion criteria**: how clear and demanding each step's done-condition is, and the **legwork** that demand causes. They are the defence against **premature completion**.
-- **Leading words**: a compact concept already in the model's pretraining (*tight*, *red*, *tracer bullet*) that the agent thinks with while running the document. It works in two places. In the body it guides execution, and in the pointer it triggers invocation.
-- **Pruning**: single source of truth, relevance, and the no-op test applied sentence by sentence, against **duplication**, **sediment** and **sprawl**.
+- **[上下文指针](https://www.aihero.dev/ai-coding-dictionary/context-pointer)**：保留在上下文中的引用，它点名上下文之外的材料，并编码何时去取它。一句 skill description 和一行 `AGENTS.md` 点名某份文档，是同一个东西。决定 agent 有多可靠地遵循它的，是指针的*措辞*，而不是它的目标。
+- **信息层级**：从文件内的步骤，到文件内的引用，再到指针之后被披露的引用，这样一架梯子。**[渐进式披露](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)** 就是把材料往梯子的下方挪，让顶部保持易读。
+- **完成标准**：每一步的完成条件有多清晰、多严格，以及这份严格所带来的**跑腿量**。它们是对抗**过早完成**的防线。
+- **前导词**：一个已经存在于模型预训练中的紧凑概念（*tight*、*red*、*tracer bullet*），agent 在执行文档时用它思考。它作用在两个地方。在正文里它指导执行，在指针里它触发调用。
+- **修剪**：单一事实来源、相关性，以及逐句套用的空操作测试，用来对抗**重复**、**沉积**和**蔓延**。
 
-## Common questions
+## 常见问题
 
-**Where did `/writing-great-skills` go?**
-It is this skill, renamed in v1.1. Users pointed it at `AGENTS.md`, docs, specs, tickets and runtime prompts long before the rename. Structure, leading words and pruning apply to any text an agent reads. There is no alias. Reinstall under the new name.
+**`/writing-great-skills` 去哪了？**
 
-**"Writing for agents": so the agent does the writing?**
-The other way round. You are the author; the agent is the reader. That is what makes it hard. You write for a reader that has already read everything, so explanation is waste and precision is the whole job.
+就是这个 skill，在 v1.1 改了名。早在改名之前，用户就把它用在 `AGENTS.md`、文档、规格、工单和运行时提示词上。结构、前导词和修剪适用于 agent 会读的任何文本。没有别名。用新名字重新安装。
 
-**Can't I just ask the agent to write it for me?**
-You can, and it will produce something verbose. Left alone the model explains what it already knows, and it will not apply the no-op test or reach for a leading word on its own. Use the reference to review the draft. Most of its value comes from that review pass.
+**"为 agent 写作"：是让 agent 来写吗？**
 
-**I asked an agent to trim a document and it cut the functionality.**
-Agents told to "streamline" optimise for length, because length is the thing they can see. The no-op test checks behaviour, not style: delete the line and ask whether the agent's behaviour changed. When a sentence fails, delete the whole sentence rather than trim words from it, and settle a disagreement about it by running the document, not by arguing.
+正相反。你是作者，agent 是读者。这正是它的难点。你为一个已经读过一切的读者写作，所以解释是浪费，精确才是全部工作。
 
-**How do I know when it's done?**
-When it works, and you can no longer find duplication, sediment or no-ops. There is no automated eval. You check by running the document by hand and using the failure-mode vocabulary to diagnose problems. When a document misbehaves, the same vocabulary helps you fix it: name the failure mode first, then fix that.
+**我不能直接让 agent 帮我写吗？**
 
-**Should this live in `CLAUDE.md` or somewhere else?**
-Ask which load you want to pay. `CLAUDE.md` loads into every [session](https://www.aihero.dev/ai-coding-dictionary/session) unconditionally. Material behind a pointer costs only the pointer's own line until it fires. Anything that applies in one session out of ten costs context load in the other nine.
+可以，它会产出啰嗦的东西。放任不管时，模型会解释它已经知道的东西，而且它不会自己套用空操作测试或去够一个前导词。用这份参考去审草稿。它的大部分价值来自那一次审阅。
 
-**Do I need to rewrite my documents for each new model?**
-Mostly no, and over-fitting to one model causes its own problems. Updating for a new model is usually another no-op pass rather than a rewrite.
+**我让 agent 精简一份文档，它把功能删了。**
 
-**My skill only works on the exact task I built it from.**
-The common method (do the work once, then have the agent write it up as a skill) fits that one run too closely, and the examples come out too specific. Keep the run as evidence, then generalise on purpose: strip what belonged to that repo and those files, and write for the class of task.
+被要求 "精简" 的 agent 会针对长度做优化，因为长度是它看得见的东西。空操作测试检查的是行为，不是风格：删掉那一行，问自己 agent 的行为有没有变。当一句话没通过时，删掉整句，而不是从里面抠字。关于它的分歧，靠运行文档来裁定，而不是靠争论。
 
-**English isn't my first language. Do I lose the leading-word advantage?**
-No. Finding the word that packs the most behaviour into the fewest [tokens](https://www.aihero.dev/ai-coding-dictionary/token) is work the reference does for you.
+**我怎么知道什么时候算完成？**
 
-## It's working if
+当它有效，而且你再也找不到重复、沉积或空操作时。没有自动化的 eval。你靠手动运行文档来检查，用失败模式的词汇来诊断问题。当文档行为不当时，同一套词汇帮你修复它：先命名失败模式，再修那个。
 
-- The document gets shorter as it gets better, and you are surprised how little is left.
-- You can point at a leading word and see it change the agent's behaviour in more than one place.
-- Nothing is stated twice, in any form. Duplication is the most reliable sign a document was never tested.
-- Reference that only one branch needs sits behind a pointer rather than in the main file.
+**这该放在 `CLAUDE.md` 里还是别处？**
 
-## Where it fits
+问你想付哪种负载。`CLAUDE.md` 无条件加载进每个[会话](https://www.aihero.dev/ai-coding-dictionary/session)。指针背后的材料在它触发之前只花指针那一行的成本。任何十次会话里只适用一次的东西，在另外九次里都付着上下文负载。
 
-This is a reach-for-it-anytime standalone reference. It applies to the whole set, not to one skill. Every skill here was written with it, and it also covers the documents the other skills produce (a `GLOSSARY.md` and its ADRs, a spec, a ticket) once an agent has to read them. Its one direct caller is [retro](https://aihero.dev/skills-retro), which loads it before proposing any steering file or skill. When you're unsure which skill or flow fits a task, [ask-matt](https://aihero.dev/skills-ask-matt) routes you over the whole set.
+**我需要为每个新模型改写文档吗？**
+
+大多不用，而且过度贴合某一个模型会带来它自己的问题。为新模型更新通常只是再做一次空操作式的清理，而不是重写。
+
+**我的 skill 只在我构建它的那个具体任务上有效。**
+
+常用的方法（先做一次工作，再让 agent 把它写成 skill）太贴合那一次运行，例子也出来得太具体。把那次运行当作证据留着，然后有意识地泛化：剥掉属于那个仓库和那些文件的东西，为这一类任务来写。
+
+**英语不是我的母语。我会失去前导词的优势吗？**
+
+不会。找出那个能用最少 [token](https://www.aihero.dev/ai-coding-dictionary/token) 打包最多行为的词，正是这份参考替你做的工作。
+
+## 见效的标志
+
+- 文档越变越好的同时越变越短，你会惊讶于最后剩下的如此之少。
+- 你能指着一个前导词，看到它在不止一个地方改变 agent 的行为。
+- 没有任何东西被陈述两次，无论何种形式。重复是一份文档从未被测试过的最可靠迹象。
+- 只有某一分支需要的参考材料待在指针后面，而不是放在主文件里。
+
+## 它在流程中的位置
+
+这是一份随时可用的独立参考。它适用于整个 skill 集合，而非某一个 skill。这里每个 skill 都是用它写出来的，它也覆盖其他 skill 产出的文档（一份 `GLOSSARY.md` 及其 ADR、一份规格、一张工单），只要 agent 需要读它们。它唯一的直接调用者是 [retro](https://aihero.dev/skills-retro)，后者在提出任何引导文件或 skill 之前先加载它。当你不确定哪个 skill 或流程适合某个任务时，[ask-matt](https://aihero.dev/skills-ask-matt) 会在整个集合里为你指路。

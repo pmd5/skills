@@ -1,44 +1,44 @@
 ---
 name: wizard
-description: Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself.
+description: 生成一个交互式 bash 向导，引导人完成只有他们才能执行的步骤。在配置基础设施、设置凭据或 CI secrets、走过陌生的第三方面板，或运行一次性迁移或切换时使用。对 agent 自己就能执行的步骤不要调用它。
 ---
 
-# Wizard
+# 向导
 
-A **wizard** is a bash script that walks a human, step by step, through a manual procedure that's tedious to do by hand and tedious to re-explain to an AI every time. It opens each URL, says exactly what to click and copy, captures the values, writes them where they belong (`.env`, GitHub secrets), confirms at every stage, and shows how many stages are left. It might configure third-party services, run a one-off migration, or move the project from one state to another.
+**向导**是一个 bash 脚本，一步一步引导人走完一套手动流程，这套流程手工做起来乏味，每次向 AI 重新解释也乏味。它会打开每个 URL，准确说明该点什么、复制什么，捕获那些值，把它们写到该去的地方（`.env`、GitHub secrets），在每个阶段确认，并显示还剩多少阶段。它可能配置第三方服务、运行一次性迁移，或把项目从一种状态切换到另一种状态。
 
-The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
+那种令人愉悦的 UX 已经由 [template.sh](template.sh) 解决了：逐阶段的进度、确认关卡、跨平台打开 URL（包括 WSL）、隐藏的密钥输入、幂等的 `.env` upsert、`gh secret`/`gh variable` 写入，以及一个收尾汇总。**你的工作只是界定流程范围并编写它的各个阶段。** `STAGES` 标记之上的库在每个向导中都一样；这种一致性正是重点：绝不要手工编辑它。
 
-A wizard is ephemeral by default: built for one run, saved to a scratch or `scripts/` path, deleted when the job's done. Commit it only when the user wants a repeatable setup path that should live in the repo.
+向导默认是临时的：为一次运行而建，保存在一个临时目录或 `scripts/` 路径，任务完成后删除。只有当用户想要一条可重复的设置路径、且应该留在仓库里时，才提交它。
 
-## Process
+## 流程
 
-### 1. Scope the procedure
+### 1. 界定流程范围
 
-Work out every manual step the human must take and every value that gets captured along the way. Read the repo first, don't ask cold:
+弄清楚人必须执行的每一个手动步骤，以及一路上要捕获的每一个值。先读仓库，不要冷启动就问：
 
-- For setup: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework config, and `.github/workflows/*` (every `secrets.*` / `vars.*` reference is a value the wizard must produce).
-- For a migration or transition: the current state, the target state, and the irreversible actions between them.
+- 对于设置： `.env`、 `.env.example`、 `.env.*`、 `README`、 `docker-compose*`、框架配置，以及 `.github/workflows/*`（每一处 `secrets.*` / `vars.*` 引用都是向导必须产出的一个值）。
+- 对于迁移或切换：当前状态、目标状态，以及两者之间不可逆的动作。
 
-Then show the user the ordered list of stages and the values each produces, and confirm: they may add, drop, or reorder.
+然后向用户展示有序的阶段列表和每个阶段产出的值，并确认：他们可以增加、删除或重排。
 
-**Done when:** every stage is named in order, and for each captured value you know (a) where the human gets it, (b) where it's written (`.env`, a GitHub secret, both, or nowhere; some stages are pure actions), and (c) whether it's secret (hidden entry) or public.
+**完成标准：** 每个阶段都按顺序命名，并且对每个捕获的值你都知道：(a) 人从哪里拿到它，(b) 它写到哪里（`.env`、一个 GitHub secret、两者都有，或哪儿都不写；有些阶段是纯动作），以及 (c) 它是秘密（隐藏输入）还是公开的。
 
-### 2. Map each stage's journey
+### 2. 映射每个阶段的旅程
 
-For each stage, write the precise path a human follows: which URL to open, what to do there, where a value is shown, which variable it fills: e.g. "Dashboard → Developers → API keys → Reveal test key → copy". Where you don't actually know the current UI or the exact command, say so and ask the user or check the docs: never invent steps that may not exist.
+对每个阶段，写出人要走的确切路径：打开哪个 URL、在那里做什么、某个值显示在哪里、它填进哪个变量：例如 “Dashboard → Developers → API keys → Reveal test key → copy”。在你确实不知道当前 UI 或确切命令的地方，直说并询问用户或查文档：绝不要编造可能不存在的步骤。
 
-**Done when:** every stage traces to concrete instructions a stranger could follow.
+**完成标准：** 每个阶段都能追溯到陌生人也能照做的具体指令。
 
-### 3. Author the wizard
+### 3. 编写向导
 
-Copy `template.sh` to the target path. Replace the example stage with one `stage` per step, in dependency order. Use the library helpers: `stage`, `say`/`step`, `open_url`, `ask`/`ask_secret`, `write_env`, `set_secret`/`set_var`, `pause`/`confirm`. Set `TOTAL_STAGES` to the number of stages you wrote.
+把 `template.sh` 复制到目标路径。用每个步骤一个 `stage` 替换示例阶段，按依赖顺序排列。使用库里的辅助函数： `stage`、 `say`/`step`、 `open_url`、 `ask`/`ask_secret`、 `write_env`、 `set_secret`/`set_var`、 `pause`/`confirm`。把 `TOTAL_STAGES` 设置成你写的阶段数。
 
-Hold the bar the template sets: open the URL before asking for its value, use `ask_secret` for anything secret, `write_env` every persisted value, `set_secret` only the values CI actually needs, and `confirm` before any irreversible action. Each `stage` clears the screen so only the current step is visible: keep a stage to one focused task so nothing the human needs scrolls away. Don't touch the library above the marker.
+守住模板立下的标准：在询问某个值前先打开它的 URL，任何秘密都用 `ask_secret`，每个持久化的值都用 `write_env`，只对 CI 真正需要的那些值用 `set_secret`，任何不可逆动作前都 `confirm`。每个 `stage` 都会清屏，这样只有当前步骤可见：让一个阶段只做一件聚焦的事，这样人需要的东西不会被滚出屏幕。不要碰标记之上的库。
 
-### 4. Verify and hand off
+### 4. 验证并交接
 
-- `bash -n <script>`; run `shellcheck` if available.
-- `chmod +x <script>`.
-- Don't run it end-to-end yourself: it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user how to run it. If it's a repeatable setup path, commit it and link it from the README so the next person runs the script instead of asking an AI.
+- `bash -n <script>`；如果有 `shellcheck` 就运行它。
+- `chmod +x <script>`。
+- 不要自己端到端地运行它：它会打开浏览器并阻塞等待人的输入。改成静态地走查：第 1 步的每个值都被捕获并落到第 1 步所说的地方，并且每个 `set_secret` 名称都与 CI 中的一处 `secrets.*` 引用精确匹配。
+- 告诉用户如何运行它。如果它是一条可重复的设置路径，就提交它并从 README 链接过去，让下一个人也跑脚本，而不是去问 AI。

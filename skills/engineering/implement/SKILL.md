@@ -1,17 +1,17 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec or set of tickets."
+description: "基于一份 spec 或一组工单实现某项工作。"
 disable-model-invocation: true
 ---
 
-Implement the work described by the user in the spec or tickets.
+实现用户在 spec 或工单中所描述的工作。
 
-If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+如果用户传入了工单引用，就从 issue tracker 获取它（以及它的 spec，如果有的话），并在开始前说明它的标题。如果引用有歧义，就询问。
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+在预先约定的接缝处，尽可能用 "tdd" 调用 Skill 工具。
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+定期运行类型检查，定期运行单个测试文件，最后完整运行一次测试套件。
 
-Once done, commit your work to the current branch.
+完成后，把你的工作提交到当前分支。
 
-Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.
+然后用 "code-review" 调用 Skill 工具来评审这份工作。把任何修复作为新的提交叠加上去。

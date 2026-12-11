@@ -1,24 +1,24 @@
 # Reference
 
-Reference describes what each public export does, for a reader who already understands the library. It is written by hand, as native pages of the docs site: it cross-links freely and takes whatever shape serves the reader. It is never generated from doc comments.
+Reference 为每个公开导出描述它做什么，面向已经理解这个库的读者。它手写而成，作为文档站点的原生页面：自由交叉链接，采取任何服务读者的形态。它绝不从文档注释生成。
 
-## Entries
+## 条目
 
-Each public export has exactly one **entry**: a heading whose anchor is the export's name. An entry holds:
+每个公开导出恰好有一个**条目**：一个标题，它的锚点就是该导出的名字。一个条目包含：
 
-1. **The signature**, as a checked code block (see [`examples.md`](examples.md)). When the signature changes, the build fails until the entry is updated.
-2. **What it does**: parameters, the return value, and the errors it raises.
-3. **Links to Learn**: at least one, to the concept behind the export.
+1. **签名**，作为一个经过检查的代码块（见 [`examples.md`](examples.md)）。当签名变化时，构建会失败，直到条目被更新。
+2. **它做什么**：参数、返回值，以及它抛出的错误。
+3. **到 Learn 的链接**：至少一个，指向该导出背后的概念。
 
-An entry describes. The why and the teaching live in Learn, behind a link.
+一个条目只做描述。为什么以及教学都在 Learn 里，藏在一个链接后面。
 
-Things with no export (configuration files, CLI flags, environment variables) get hand-written entries too. Each needs a coverage check against the place its options are defined.
+没有导出的东西（配置文件、CLI 标志、环境变量）也得到手写的条目。每一个都需要对它选项所定义之处做一次覆盖检查。
 
-## The coverage check
+## 覆盖检查
 
-The check runs both ways:
+检查双向运行：
 
-- It lists the package's public exports from its entry points, with the language's own tooling (the compiler, a module graph). Every export with no entry fails.
-- It lists every entry. Every entry whose name is not a public export fails, so a rename or a deletion cannot leave a stale entry.
+- 它用语言自己的工具（编译器、模块图）从包的入口点列出包的公开导出。每个没有条目的导出都会失败。
+- 它列出每一个条目。每个名字不是公开导出的条目都会失败，这样重命名或删除就不会留下一个过时的条目。
 
-"Public" means what the package exposes to its users, not every symbol in the source. The check reads the code's exports, never its comments.
+“公开” 指包向用户暴露的东西，而不是源码里的每个符号。检查读的是代码的导出，绝不是它的注释。

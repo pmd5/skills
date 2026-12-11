@@ -1,18 +1,18 @@
 # Guides
 
-A Guide is one task, titled the way a developer searches for it: "Add retries to a fetch call", "Test code that uses X". Guides bring readers in from search, and serve developers who already know what they want to do.
+一份 Guide 是一项任务，标题就按开发者搜索它的方式来取：“给一次 fetch 调用加重试”、“测试用了 X 的代码”。Guides 把读者从搜索带进来，服务那些已经知道自己想做什么的开发者。
 
-## Choosing topics
+## 选择题材
 
-Take topics from real questions: issues, discussions, chat, search terms. A topic chosen by walking the API belongs in Reference instead.
+题材取自真实的问题：issue、讨论、聊天、搜索词。靠走一遍 API 挑出来的题材属于 Reference。
 
-## Shape
+## 形态
 
-1. **The end result**, stated in one or two lines.
-2. **What it assumes**: links to the Learn sections the reader needs.
-3. **Steps with code.** Each step is an action and the code for it.
-4. **The complete result**: the full, checked example, with folds where it is long.
+1. **最终结果**，用一两句陈述。
+2. **它的前提**：链接到读者需要的 Learn 章节。
+3. **带代码的步骤。** 每一步是一个动作和对应的代码。
+4. **完整的成果**：完整的、经过检查的例子，长的地方用折叠。
 
-A quick start has the same shape. Its end result is the first working code in one mode, and it assumes no Learn section.
+快速上手有同样的形态。它的最终结果是某种模式下第一份能运行的代码，且不假定任何 Learn 章节。
 
-A Guide explains no concept. Every concept links to its home in Learn, and every export mention links to its entry in Reference (see [`links.md`](links.md)).
+一份 Guide 不解释任何概念。每个概念都链接到它在 Learn 的归属，每次提到导出都链接到它在 Reference 的条目（见 [`links.md`](links.md)）。

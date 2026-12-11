@@ -1,54 +1,53 @@
 ---
 name: to-questionnaire
-description: Turn a decision you can't fully answer into a questionnaire for someone else to fill in.
+description: 把一个你无法完全回答的决策变成一份供别人填写的问卷。
 disable-model-invocation: true
 ---
 
-Turn something the user can't answer alone into a **questionnaire**: a Markdown document they hand to one person to fill in async, or fill out together over a meeting. The recipient holds knowledge the user lacks; the questionnaire pulls it out of them.
+把用户无法独自回答的东西变成一份**问卷**：一份 Markdown 文档，由用户交给某个人异步填写，或在会议上一起填。接收方掌握用户所缺的知识；问卷把这些知识从他那里提取出来。
 
-**Grill the send, not the subject.** Interview the user only about the _send_, which they can always answer: who it goes to, and what they need back. The questions in the document then target the **gap** between what the recipient knows and what the user needs.
+**拷问发送环节，而不是主题。** 只就_发送_访谈用户，这是他们总能回答的：发给谁，以及需要拿回什么。文档里的问题则对准接收方所知与用户所需之间的**缺口**。
 
+1. **发给谁？** 在一次交流中，问清接收方的角色、专长，以及与用户的关系。这确定了问卷的语气和它必须携带多少上下文。当你知道接收方是谁、以及他们知道而用户不知道的东西时就算完成。
 
-1. **Who is it going to?** Ask, in one exchange, the recipient's role, expertise, and relationship to the user. This fixes the questionnaire's tone and how much context it must carry. Done when you know who the recipient is and what they know that the user doesn't.
+2. **你需要拿回什么？** 在一次交流中，问清用户无法独自解决、需要从这个人那里得到的具体决策或事实。当你拿到一份具体的清单，列出用户走的时候必须能够做什么或决定什么时就算完成。
 
-2. **What do you need back?** Ask, in one exchange, the specific decisions or facts the user can't resolve alone and needs from this person. Done when you have a concrete list of what the user must walk away able to do or decide.
+3. **写问卷。** 按下面的 Document structure，起草对准第 1 到第 2 步缺口的问题。把它写到当前目录下的 `to-questionnaire-<slug>.md`（slug 取自主题），并报告路径。当文件存在、且用户在第 2 步点名的每一项都被某个问题覆盖时就算完成。
 
-3. **Write the questionnaire.** Draft questions aimed at the gap from steps 1–2, following the Document structure below. Write it to `to-questionnaire-<slug>.md` in the current directory (slug from the topic) and report the path. Done when the file exists and every item the user named in step 2 is covered by a question.
+## 文档结构
 
-## Document structure
-
-Frame the document as a **discovery questionnaire**: the user lacks context, the recipient holds it. Order questions most-important-first, since async means you may only get one pass, and group them under `##` headings by theme once there are more than a handful. Write it using the template below.
+把文档框定为一份**发现型问卷**：用户缺上下文，接收方拥有它。问题按最重要的排在最前，因为异步意味着你可能只得到一次机会；当问题不止几个时，按主题分组到 `##` 标题下。用下面的模板写。
 
 <questionnaire-template>
 
-# <Questionnaire title>
+# <问卷标题>
 
-**Purpose:** why this questionnaire exists and the decision riding on it.
+**目的：** 这份问卷为何存在，以及它所承载的决策。
 
-**From:** <the user>, **To:** <the recipient>, **How your answers will be used:** <where they go>
+**来自：** <用户>，**发给：** <接收方>，**你的回答将如何被使用：** <它们将去往何处>
 
-## Context
+## 背景
 
-One paragraph orienting a recipient who wasn't in the user's head. Enough to answer well, not a page.
+一段话，给一个不在用户脑子里的接收方定位。足够让他答好，不要写一页。
 
-## How to answer
+## 如何回答
 
-Deadline and rough effort. Partial answers and "I don't know" are useful: flag anything you're unsure of rather than skipping it.
+截止时间和大致投入。部分回答和 “我不知道” 都是有用的：对任何你不确定的东西做标记，而不是跳过它。
 
-## <Theme heading>
+## <主题标题>
 
-One `##` section per theme. Under each, its questions, most-important-first. Every question is one idea, never compound, with an answer stub directly beneath, and a one-line _why this matters_ only where the question could be misread or invite a throwaway answer.
+每个主题一个 `##` 小节。每个主题下是它的问题，最重要的排在最前。每个问题只包含一个想法，绝不复合，正下方有一个作答占位，并且只在这个问题可能被误读或招来敷衍回答时，加一行 _为什么这很重要_。
 
 <question-example>
-### What load is the system expected to handle at launch?
+### 系统上线时预计要承受多少负载？
 
-_Why this matters: it decides whether we provision for burst traffic now or defer it._
+_为什么这很重要：它决定我们是为突发流量现在就做容量准备，还是推迟。_
 
 >
 </question-example>
 
-## Anything else?
+## 还有其他吗？
 
-A closing catch-all: anything we didn't ask that we should know?
+一个收尾的兜底问题：有没有什么我们没问到、但我们应该知道的？
 
 </questionnaire-template>

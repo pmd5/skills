@@ -1,20 +1,20 @@
 # Examples
 
-The docs are code-heavy. Every example is concise: it shows the problem it solves and nothing else.
+文档是代码密集的。每个例子都简洁：它只展示它解决的问题，别的什么都不展示。
 
-## Folds
+## 折叠
 
-Lines that are not the point (imports, setup, types the reader has met) are folded, not deleted. The reader sees the focus and can expand the rest. The full example, folds included, is what the examples check compiles.
+不是重点的行（import、设置、读者已经见过的类型）被折叠，而不是删除。读者看到焦点，并能展开其余部分。完整的例子，包括折叠在内，才是 examples 检查所编译的东西。
 
-## The examples check
+## examples 检查
 
-Every code block is checked in CI by the project's own compiler or type checker, against the current source. A rename in the code then fails the docs build, not the reader.
+每个代码块都在 CI 中由项目自己的编译器或类型检查器针对当前源码检查。于是代码中的一次重命名会让文档构建失败，而不是让读者遭殃。
 
-A code block meets the check in one of two ways:
+一个代码块通过以下两种方式之一满足检查：
 
-- **Checked in place**: the docs tool extracts the block and checks it.
-- **Included from a file**: the block is a region of a real file in the repo that is already checked or tested.
+- **就地检查**：文档工具提取这个块并检查它。
+- **从文件引入**：这个块是仓库中某个真实文件的一块区域，而那个文件已经被检查或测试过。
 
-Checking is the requirement; running is a bonus. An example that also runs, doctest-style, is welcome.
+检查是要求；运行是加分。一个也能运行的例子（doctest 风格）是受欢迎的。
 
-The only blocks the check skips are blocks explicitly marked as not code: shell commands, program output, pseudo-code. The mark is explicit on each block.
+检查唯一跳过的块，是那些被明确标记为非代码的：shell 命令、程序输出、伪代码。每个块上的标记都是明确的。

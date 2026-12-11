@@ -1,88 +1,88 @@
-## What it does
+## 它做什么
 
-`codebase-design` fixes the words you use to design a module: **module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**. It defines each one precisely, bans the loose substitutes ("component", "service", "API", "boundary"), and states the handful of principles that follow from them.
+`codebase-design` 固定你用来设计一个模块的词：**module**、**interface**、**depth**、**seam**、**adapter**、**leverage**、**locality**。它精确定义每一个，禁用松散的替代表达（"component"、"service"、"API"、"boundary"），并陈述由此而来的少量原则。
 
-It is a reference, not a process. It runs no loop, produces no artifact, and never stops to ask you a question. Every other skill that touches design uses its vocabulary. On its own, it gives you the words and stops. Know this before you invoke it. If you point a [session](https://www.aihero.dev/ai-coding-dictionary/session) at a skill with no process and no stopping rule and say "go", the agent invents a process. The questions below show what that looks like.
+它是一份参考，不是一个流程。它不跑循环、不产出产物、也从不停下来问你问题。其他每个触及设计的 skill 都用它的词汇。单独使用它，它给你这些词然后就停下。调用前先知道这一点。如果你把一个[会话](https://www.aihero.dev/ai-coding-dictionary/session)指向一个既没有流程也没有停止规则的 skill 并说 "开始"，agent 会自己发明一个流程。下面的问题展示了那会是什么样子。
 
-## When to reach for it
+## 何时使用
 
-Type `/codebase-design`, or the agent reaches for it automatically when a design task fits.
+输入 `/codebase-design`，或者当设计任务匹配时，agent 会自动使用它。
 
-Reach for it when you already know which code you're redesigning and you need to think about its shape: where the seam goes, how small the interface can get, whether an extraction removes complexity from its callers. Also use it to settle an argument about what a design word means.
+当你已经知道要重新设计哪部分代码、需要思考它的形状时，就使用它：接缝放哪、接口能小到什么程度、一次抽取是否减少了调用方的复杂度。也可以用它来平息一场关于某个设计词含义的争论。
 
-Several skills are close to it. Pick by the problem you have:
+有几个 skill 和它很接近。按你的问题来选：
 
-| The problem | The skill |
-|---|---|
-| The shape of one module: its interface, its seam, its depth | `codebase-design` |
-| The *words of the domain*: "account" means three things, two people mean different things by "cancellation" | [domain-modeling](https://aihero.dev/skills-domain-modeling) |
-| You don't yet know *which* module to redesign | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) (the survey that finds candidates) |
-| You want the design argued with, not just named | [grilling](https://aihero.dev/skills-grilling) |
-| There's a concrete behaviour to build and you want tests that survive a refactor | [tdd](https://aihero.dev/skills-tdd) |
+| 问题 | skill |
+| --- | --- |
+| 单个模块的形状：它的接口、接缝、深度 | `codebase-design` |
+| *领域本身的词*："account" 有三种含义，两个人对 "cancellation" 理解不同 | [domain-modeling](https://aihero.dev/skills-domain-modeling) |
+| 你还不知道要重新设计*哪个*模块 | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture)（找出候选者的勘察） |
+| 你想要设计被争论，而不只是被命名 | [grilling](https://aihero.dev/skills-grilling) |
+| 有一个具体行为要构建，你想要能经受重构的测试 | [tdd](https://aihero.dev/skills-tdd) |
 
-## The vocabulary
+## 词汇表
 
-The glossary is the skill. The skill defines every term against the others, and gives each one the word it replaces.
+这份词汇表就是这个 skill。skill 用其他术语来定义每一个术语，并给出它替换掉的那个词。
 
-| Term | What it means | Don't say |
-|---|---|---|
-| **Module** | Anything with an interface and an implementation. Deliberately scale-agnostic: a function, a class, a package, a slice spanning tiers. | unit, component, service |
-| **Interface** | Everything a caller must know to use it correctly: the type signature, plus invariants, ordering constraints, error modes, required config, performance characteristics. | API, signature |
-| **Depth** | Leverage at the interface: how much behaviour a caller or a test can exercise per unit of interface they have to learn. **Deep**: a lot of behaviour behind a small interface. **Shallow**: the interface is nearly as complex as the implementation. | none |
-| **Seam** | Michael Feathers' term: a place you can alter behaviour without editing in that place. It is the *location* of an interface, and where to put it is its own decision, separate from what goes behind it. | boundary |
-| **Adapter** | A concrete thing satisfying an interface at a seam. It names a role, not a kind of thing: an in-memory fake and a Postgres repo are both adapters. | none |
-| **Leverage** | What callers get from depth: more capability per unit of interface learned. | none |
-| **Locality** | What maintainers get from depth: changes, bugs and verification stay in one place, so one fix covers every caller. | none |
+| 术语 | 含义 | 不要说 |
+| --- | --- | --- |
+| **Module（模块）** | 任何有接口和实现的东西。刻意与规模无关：一个函数、一个类、一个包、一个跨层的切片。 | unit、component、service |
+| **Interface（接口）** | 调用方为正确使用它而必须知道的一切：类型签名，加上不变量、顺序约束、错误模式、必需配置、性能特征。 | API、signature |
+| **Depth（深度）** | 接口上的杠杆：调用方或测试每学一个单位的接口，能驱动多少行为。**深**：小接口背后有大量行为。**浅**：接口几乎和实现一样复杂。 | 无 |
+| **Seam（接缝）** | Michael Feathers 的术语：一个你可以在不编辑某处的情况下改变其行为的位置。它是接口的*位置*，放在哪是独立于背后放什么的决定。 | boundary |
+| **Adapter（适配器）** | 在接缝处满足某个接口的具体事物。它命名的是一个角色，而非一类东西：内存假对象和 Postgres 仓储都是适配器。 | 无 |
+| **Leverage（杠杆）** | 调用方从深度中得到的：每学一个单位接口获得更多能力。 | 无 |
+| **Locality（局部性）** | 维护者从深度中得到的：改动、bug 和验证都待在一个地方，所以一次修复覆盖所有调用方。 | 无 |
 
-The skill does *not* define depth as the ratio of implementation lines to interface lines, which is Ousterhout's own definition. That metric rewards padding the implementation, so the skill uses depth-as-leverage instead.
+这个 skill *没有*把深度定义为实现行数与接口行数之比，那是 Ousterhout 自己的定义。那个指标奖励给实现灌水，所以这个 skill 改用 "深度即杠杆"。
 
-## The four principles
+## 四条原则
 
-- **Depth is a property of the interface, not the implementation.** A deep module can be built internally from small swappable parts. Callers just don't see them. A module can have internal seams its own tests use, and one external seam at its interface.
-- **The deletion test.** Imagine deleting the module. If complexity disappears, the module was a pass-through. If it reappears across N callers, the module was hiding real complexity.
-- **The interface is the test surface.** Callers and tests cross the same seam. If you want to test *past* the interface, the module is the wrong shape.
-- **One adapter means a hypothetical seam. Two adapters means a real one.** Don't cut a seam until something varies across it. A single-adapter seam is just indirection.
+- **深度是接口的属性，不是实现的属性。** 一个深模块内部可以由小型可替换部件构成。调用方只是看不到它们。一个模块可以有自己的测试使用的内部接缝，以及在它接口处的一个外部接缝。
+- **删除测试。** 想象删掉这个模块。如果复杂度消失了，这个模块只是个传递者。如果复杂度在 N 个调用方那里重新出现，这个模块藏的是真正的复杂度。
+- **接口就是测试面。** 调用方和测试穿过的是同一条接缝。如果你想测试*越过*接口，说明这个模块的形状错了。
+- **一个适配器意味着一条假想的接缝。两个适配器才意味着一条真实的接缝。** 在有东西跨越它发生变化之前，不要切出一条接缝。单适配器的接缝只是间接层。
 
-Two supporting files go further, and the skill reads them on demand rather than up front. [DEEPENING.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DEEPENING.md) classifies a candidate's dependencies into four categories (in-process, local-substitutable, remote-but-owned, true-external), because the category decides how you test the deepened module across its seam. [DESIGN-IT-TWICE.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DESIGN-IT-TWICE.md) starts parallel [sub-agents](https://www.aihero.dev/ai-coding-dictionary/subagent) to produce three or more radically different interfaces for the same module, then compares them on depth, locality and seam placement.
+两份辅助文档讲得更深，skill 按需而非预先读取它们。[DEEPENING.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DEEPENING.md) 把一个候选者的依赖分成四类（进程内、本地可替换、远程但自有、真正的外部），因为类别决定了你如何跨接缝测试那个被加深的模块。[DESIGN-IT-TWICE.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DESIGN-IT-TWICE.md) 启动并行的[子 agent](https://www.aihero.dev/ai-coding-dictionary/subagent)，为同一个模块产出三个或更多截然不同的接口，然后在深度、局部性和接缝位置上比较它们。
 
-## Common questions
+## 常见问题
 
-**How do I actually build a deep module in TypeScript?**
+**我到底怎么在 TypeScript 里构建一个深模块？**
 
-This is the most-asked question about the skill and the skill does not answer it. It defines what a deep module *is*; it says nothing about how to stop a stray import from reaching past the interface. [Issue #458](https://github.com/mattpocock/skills/issues/458) put it plainly: "let's say we're happy with the interface, it hides the details, etc. But how do we enforce it? I think without linting or clear guardrails, humans and LLMs alike will start making it messy over time." The answer in that thread gave three options: wrap it in a class or IIFE and accept that the class gets enormous; make it a package in a monorepo and accept the monorepo tooling; or use a linter like [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) to forbid imports that bypass the interface. Of these mechanisms, Effect is the best and dependency-cruiser the second-best. There is a `setup-ts-deep-modules` skill in the repo's `in-progress/` bucket that lays down a `src/packages/<name>/index.ts` convention, but it is a beta-channel skill with no docs page, and it ships no lint rule.
+这是关于这个 skill 被问得最多的问题，而 skill 没有回答。它定义深模块*是*什么；对如何阻止一个乱跑的 import 越过接口，它只字未提。[Issue #458](https://github.com/mattpocock/skills/issues/458) 说得很直白："假设我们对接口满意，它隐藏了细节等等。但我们怎么强制它？我认为没有 lint 或明确的护栏，人类和 LLM 一样都会随时间把它弄乱。" 那个帖子里的回答给了三个选项：把它包进一个类或 IIFE，并接受那个类会变得巨大；把它做成 monorepo 里的一个包，并接受 monorepo 的工具链；或者用一个像 [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) 这样的 linter 禁止绕过接口的 import。在这些机制里，Effect 最好，dependency-cruiser 次之。仓库的 `in-progress/` bucket 里有一个 `setup-ts-deep-modules` skill，它铺下一个 `src/packages/<name>/index.ts` 约定，但那是一个 beta 渠道的 skill，没有文档页，也不附带 lint 规则。
 
-**I pointed a session at it and it burned 100k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) redesigning things I never asked about.**
+**我把一个会话指向它，它烧掉 100k [token](https://www.aihero.dev/ai-coding-dictionary/token) 重新设计了我从没要求的东西。**
 
-This is a known problem, filed as [issue #449](https://github.com/mattpocock/skills/issues/449). The skill is model-invoked and describes itself as vocabulary, but nothing in it hard-stops an agent from treating it as a runnable process. Told to "resume in /codebase-design and drive the open decisions", an agent picked the part of the skill closest to a process: the parallel sub-agents in `DESIGN-IT-TWICE.md`. It re-explored code a previous session had already mapped, and worked for a long time before it asked anything. This skill has none of the guardrails a driver skill has (checkpoints, one question at a time, no auto-advance), because it is a reference. The workaround is to invoke a driver skill (`/grill-with-docs`, `/improve-codebase-architecture` or `/tdd`) and use `codebase-design` as its vocabulary. The issue is open.
+这是一个已知问题，登记为 [issue #449](https://github.com/mattpocock/skills/issues/449)。这个 skill 是模型调用的，把自己描述成词汇表，但其中没有任何东西硬性阻止 agent 把它当成可运行流程。当被要求 "在 /codebase-design 里继续并推动未决事项" 时，一个 agent 挑了 skill 里最接近流程的部分：`DESIGN-IT-TWICE.md` 里的并行子 agent。它重新探索了前一场会话已经测绘过的代码，在问任何问题之前干了很久。这个 skill 没有任何驱动型 skill 才有的护栏（检查点、一次一个问题、不自动推进），因为它是一份参考。变通办法是调用一个驱动型 skill（`/grill-with-docs`、`/improve-codebase-architecture` 或 `/tdd`），并把 `codebase-design` 当作它的词汇表。这个 issue 还开着。
 
-**Where did `design-an-interface` go? And is there an `/interface-design` skill?**
+**`design-an-interface` 去哪了？有没有一个 `/interface-design` skill？**
 
-This skill replaced `design-an-interface` and took over its content. Nothing is missing. Its "design it twice" technique (parallel sub-agents generating radically different designs, from Ousterhout) ships here as `DESIGN-IT-TWICE.md`. Separately, several people have asked for a dedicated `/interface-design` skill for the deep-module/thin-interface philosophy; this skill already covers that philosophy, and no separate skill is planned. If you came looking for either name, this is the page.
+这个 skill 取代了 `design-an-interface` 并接管了它的内容。没有东西缺失。它的 "设计两遍" 技巧（并行的子 agent 生成截然不同的设计，来自 Ousterhout）在这里作为 `DESIGN-IT-TWICE.md` 发布。另外，有几个人要求一个专门的 `/interface-design` skill 来承载深模块／薄接口的哲学；这个 skill 已经涵盖了那套哲学，没有计划单独做一个。如果你冲着这两个名字中的任何一个而来，就是这一页。
 
-**Isn't this a file-structure convention, such as folders, barrel files, feature slices?**
+**这不是一种文件结构约定吗，比如文件夹、barrel 文件、特性切片？**
 
-No. People have pushed back on this many times, and the skill has not changed. [Issue #95](https://github.com/mattpocock/skills/issues/95) proposed a formalised fractal-tree file structure as the concrete implementation of deep modules; the reply was that the two are independent: "deep modules are about the design of the interface and accessing through a strict interface, no matter what the file system looks like. It seems perfectly possible that you could have shallow modules with this approach." The same came up in #458: "I think you might be tying the concept of modules too closely to the file system. The file system can certainly be a useful hint to the shape of modules, but there's no need to use the file system in the construction of deep modules." The glossary defines **module** as scale-agnostic on purpose.
+不是。人们已经多次对此提出反对，而 skill 没有变。[Issue #95](https://github.com/mattpocock/skills/issues/95) 提议把一种形式化的分形树文件结构作为深模块的具体实现；回复是两者相互独立："深模块关乎接口的设计以及通过严格接口访问，无论文件系统长什么样。用这种方式也完全可能得到浅模块。" 同样的话在 #458 里也出现过："我想你可能把模块的概念和文件系统绑得太紧了。文件系统当然可以是模块形状的有用提示，但没有必要用文件系统来构建深模块。" 词汇表刻意把**模块**定义为与规模无关。
 
-**Does `tdd` actually use this vocabulary?**
+**`tdd` 真的用这套词汇吗？**
 
-It does now, but for a long time it did not. v1.0 removed the inline deep-module notes from `tdd` in favour of this shared skill, but nobody added a pointer to replace them, so `tdd` defined "seam" for itself and referenced nothing. The pointer is now in `tdd`, and the agent follows it when the open question is the shape of the interface, not the tests. `tdd` still owns "seam" as the boundary you *test* at; this skill owns the module shape behind it.
+现在用了，但很长一段时间里没有。v1.0 把 `tdd` 里内联的深模块笔记移除，改用这个共享 skill，但没人加一个指针来替代它们，于是 `tdd` 自己定义了 "seam" 而没有引用任何东西。现在指针在 `tdd` 里了，当未决问题是接口的形状而不是测试时，agent 会跟着它。`tdd` 仍然拥有 "seam" 作为你*测试*的那条边界；这个 skill 拥有它背后的模块形状。
 
-**Does the design-it-twice pattern work outside Claude Code?**
+**设计两遍的模式在 Claude Code 之外管用吗？**
 
-Not cleanly. `DESIGN-IT-TWICE.md` says "spawn 3+ sub-agents in parallel using the Agent tool", and "Agent" is the name of a Claude Code [tool](https://www.aihero.dev/ai-coding-dictionary/tool). The repo ships metadata for other [harnesses](https://www.aihero.dev/ai-coding-dictionary/harness), including Codex, and those may have no tool with that name. So the parallel-design phase is less portable than the skill's metadata suggests. [Issue #564](https://github.com/mattpocock/skills/issues/564) tracks this, and it is open.
+不太干净。`DESIGN-IT-TWICE.md` 说 "使用 Agent tool 并行派生 3 个以上子 agent"，而 "Agent" 是一个 Claude Code [工具](https://www.aihero.dev/ai-coding-dictionary/tool)的名字。仓库为其他[框架](https://www.aihero.dev/ai-coding-dictionary/harness)（包括 Codex）发布了元数据，而那些框架可能没有叫这个名字的工具。所以并行设计阶段的可移植性不如 skill 的元数据所暗示的。[Issue #564](https://github.com/mattpocock/skills/issues/564) 跟踪这件事，还开着。
 
-**Can I add my own concepts to the glossary, such as connascence, module secrets, [progressive disclosure](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)?**
+**我能把自己的概念加进词汇表吗，比如 connascence、module secrets、[渐进式披露](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)？**
 
-People have proposed those. [Issue #180](https://github.com/mattpocock/skills/issues/180) adds Parnas's module secrets and Page-Jones's connascence as a naming layer for *what* is leaking across a seam, with a working diff attached; [issue #303](https://github.com/mattpocock/skills/issues/303) proposes progressive disclosure inside the implementation, so a module that is deep at its public interface also has structure inside it. Both are open and unmerged. The shipped glossary is small on purpose, and the skill itself gives the reason: consistent language is the whole point, and a term nobody uses consistently is worse than no term.
+有人提议过。[Issue #180](https://github.com/mattpocock/skills/issues/180) 加上了 Parnas 的 module secrets 和 Page-Jones 的 connascence，作为对*什么*正跨越接缝泄漏的命名层，并附上了一个可用的 diff；[issue #303](https://github.com/mattpocock/skills/issues/303) 提议在实现内部做渐进式披露，这样一个在公开接口处很深的模块，内部也有结构。两者都开着、都没合并。发布的词汇表刻意很小，skill 自己给了理由：一致的语言才是全部意义，一个没人一致使用的术语比没有术语更糟。
 
-## It's working if
+## 见效的标志
 
-- The design conversation stops producing the words "component", "service" and "boundary", and starts producing "module", "interface" and "seam".
-- Someone can point at a proposed extraction and say whether it passes the deletion test, without hedging.
-- A proposed seam comes with a second adapter named, not just the first one.
-- Discussion of an interface covers invariants, ordering and error modes, not only the type signature.
-- Invoking it does not start a session. If the agent begins reading files and proposing refactors from `/codebase-design` alone, it has mistaken the reference for a driver.
+- 设计对话不再产出 "component"、"service" 和 "boundary" 这些词，开始产出 "module"、"interface" 和 "seam"。
+- 有人能指着一次提议的抽取，毫不含糊地说出它是否通过删除测试。
+- 一条提议的接缝附带了第二个被点名的适配器，而不只是第一个。
+- 对接口的讨论覆盖不变量、顺序和错误模式，而不只是类型签名。
+- 调用它不会启动一场会话。如果 agent 只凭 `/codebase-design` 就开始读文件、提重构，它把参考误当成了驱动。
 
-## Where it fits
+## 它在流程中的位置
 
-`codebase-design` is a **reach-for-it-anytime standalone**, and the vocabulary layer underneath the engineering skills rather than a step in any chain. Its closest neighbour is [domain-modeling](https://aihero.dev/skills-domain-modeling), the parallel reference for the *problem domain*'s words rather than the module's shape. The two are usually wanted together, since naming a deep module well needs both. [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) is the other: it surveys a codebase for deepening candidates and writes every one of them in this glossary, so it finds the module and you design it in this skill's words. When you're unsure which skill or flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+`codebase-design` 是一个**随时可用的独立 skill**，是工程类 skill 底下的词汇层，而不是任何链条里的一步。它最亲近的邻居是 [domain-modeling](https://aihero.dev/skills-domain-modeling)，那是针对*问题领域*的词而非模块形状的平行参考。两者通常要一起用，因为给一个深模块起好名字需要两者。[improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) 是另一个：它勘察代码库寻找加深候选者，并用这份词汇表写下每一个，于是它找出模块，你用这个 skill 的词来设计它。当你不确定该用哪个 skill 或流程时，[ask-matt](https://aihero.dev/skills-ask-matt) 会为你指路。

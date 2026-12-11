@@ -1,76 +1,85 @@
-## What it does
+## 它做什么
 
-`handoff` compacts the conversation you are in into a **handoff document**: one markdown file, written to your OS's temporary directory rather than into the workspace, that a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent) can read to pick the work up.
+`handoff` 把你当前所在的对话压缩成一份**交接文档**：一个 Markdown 文件，写到你操作系统的临时目录，而不是工作区里，一个全新的 [agent](https://www.aihero.dev/ai-coding-dictionary/agent) 可以读它来接手工作。
 
-What it gives you is **portability**, not compression, so the skill is narrower than it sounds. You need a file only when the work has to *travel*: to a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness), a new directory, a colleague, or a side task you want to fork off. If nothing is travelling, you do not need a handoff. Staying in the [session](https://www.aihero.dev/ai-coding-dictionary/session), `/clear`, a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) and `/compact` cover the ordinary end-of-phase case, and `/compact` covers it more often than this skill does.
+它给你的是**可移植性**，而不是压缩，所以这个 skill 比听上去要窄。只有当工作必须*移动*时你才需要一个文件：移到一个新的[框架](https://www.aihero.dev/ai-coding-dictionary/harness)、一个新目录、一位同事，或者一个你想分叉出去的支线任务。如果没有什么东西要移动，你就不需要交接。留在[会话](https://www.aihero.dev/ai-coding-dictionary/session)里、`/clear`、一个[子 agent](https://www.aihero.dev/ai-coding-dictionary/subagent) 和 `/compact` 覆盖了通常的阶段结束情形，而 `/compact` 覆盖它的次数比这个 skill 还多。
 
-## When to reach for it
+## 何时使用
 
-You invoke this by typing `/handoff`; the agent won't reach for it on its own. Pass a note about what the next session is for, and the skill writes the document for that purpose.
+你通过输入 `/handoff` 来调用它；agent 不会自己使用它。附带一条说明，讲清下一个会话是做什么用的，skill 就为那个目的写出文档。
 
-There are four triggers, and only four:
+有四种触发情形，也只有四种：
 
-| Situation | Why a file |
+| 情形 | 为什么需要文件 |
 | --- | --- |
-| Swapping harness (Claude → Codex) | The new harness cannot see the old [context](https://www.aihero.dev/ai-coding-dictionary/context) |
-| Moving to a different directory or repo | A prototype directory is the common case |
-| Sending the work to a colleague | They need something they can read |
-| Forking a side task found mid-phase | You keep working; a second agent takes the fork |
+| 换框架（Claude → Codex） | 新框架看不到旧的[上下文](https://www.aihero.dev/ai-coding-dictionary/context) |
+| 换到另一个目录或仓库 | 常见情形是一个原型目录 |
+| 把工作交给一位同事 | 他们需要一份能读的东西 |
+| 分叉一个在阶段中途发现的支线任务 | 你继续工作；第二个 agent 接手分叉 |
 
-For anything else (same harness, same directory, you are done [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) and moving to implementation), use `/compact`. [ask-matt](https://aihero.dev/skills-ask-matt) has the ordered tree over all five options at a phase boundary.
+其他一切情形（同一个框架、同一个目录，你已经 [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) 完、正转向实现），用 `/compact`。[ask-matt](https://aihero.dev/skills-ask-matt) 有一棵有序的决策树，覆盖阶段边界上全部五个选项。
 
-## Branching is the use people skip
+## 人们会跳过的用法：分叉
 
-The skill's description reads like session resumption: write a summary, end here, resume there. Read that way, it looks like a worse `/compact`, so people skip it. The fork case is the one worth knowing. You **stay in your session** and hand a copy of the accumulated context to a second agent working in parallel.
+这个 skill 的描述读起来像会话续接：写一份摘要，在这里结束，在那里继续。照这样读，它像是一个更差的 `/compact`，于是人们跳过它。真正值得知道的是分叉这一种情形。你**留在自己的会话里**，把积累下来的上下文的一份副本交给一个并行工作的第二个 agent。
 
-That is what the detour through [prototype](https://aihero.dev/skills-prototype) uses. You are deep in a design conversation, you hit a question that only running code will settle, and you do not want to spend the thread you built on finding out. Hand off to a prototype session, get the answer, hand the answer back, and reference it from the original thread. The work crosses over twice, your original conversation stays live, and you re-explain nothing.
+这正是绕道去 [prototype](https://aihero.dev/skills-prototype) 时用的做法。你正深陷一场设计对话，碰到一个只有运行代码才能解决的问题，而你不想花掉自己建立起来的这条线程去搞清楚它。交接给一个原型会话，拿到答案，把答案交回来，并在原始线程里引用它。工作来回跨界两次，你的原始对话保持活跃，而你什么都不用重新解释。
 
-Three of the five options at a phase boundary preserve different things: `/compact` preserves your intent, `/clear` preserves nothing, `/handoff` preserves the work's ability to move.
+阶段边界的五个选项里，有三个保留了不同的东西：`/compact` 保留你的意图，`/clear` 什么都不保留，`/handoff` 保留工作移动的能力。
 
-## What travels, and what doesn't
+## 什么会带走，什么不会
 
-The document carries the live thread (what's in flight, why, and what's next) plus a **suggested skills** section naming what the next agent should reach for. The skill redacts secrets before it writes the file.
+文档携带正在进行的这条线程（在途的东西、为什么、以及下一步），外加一个 **suggested skills（建议 skill）** 段落，点名下一个 agent 该去用哪个。skill 在写文件之前会抹掉机密。
 
-It deliberately does not carry anything already written down. The document references specs, plans, ADRs, issues, commits and diffs by path or URL, and never copies them. That keeps the file small, and it keeps the settled detail in one place instead of two copies that drift apart.
+它刻意不带走任何已经写下来的东西。文档按路径或 URL 引用规格、计划、ADR、issue、commit 和 diff，从不复制它们。这让文件保持小，也让已敲定的细节待在一个地方，而不是两份会彼此漂移的副本。
 
-## Common questions
+## 常见问题
 
-**Handoff or compact?**
-`/compact` unless something is travelling. Staying on the same task is a compact, not a handoff. When the harness and directory stay the same and you need to stay in the loop, the phase-boundary tree ends at `/compact` most days. `/handoff` does not summarise better. Its advantage is that the result is a file you can carry somewhere `/compact` can't reach.
+**用 handoff 还是 compact？**
 
-**So what's the actual difference between compact, clear and handoff?**
-Each one preserves something different. `/compact` compresses this context and continues in a fresh window, so your intent survives. `/clear` empties the window and starts from nothing. That is correct when everything behind you is disposable, and you cannot undo it if it isn't. `/handoff` writes a portable file, so the work survives the move to somewhere else. All three turn a **[primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source)** (the conversation as it happened) into a **[secondary source](https://www.aihero.dev/ai-coding-dictionary/secondary-source)** (a summary of it). Continuing is the only option that doesn't, which is why you rule it out first.
+除非有什么要移动，否则用 `/compact`。继续同一个任务是 compact，不是 handoff。当框架和目录都不变、而你需要留在循环里时，阶段边界的决策树大多数时候都落在 `/compact` 上。`/handoff` 并不更擅长总结。它的优势在于结果是一份你能带到 `/compact` 到不了的地方的文件。
 
-**Where did my handoff file go?**
-It goes to the temp directory, which is the most-reported problem with the skill. The skill resolves it as `$TMPDIR`, else `/tmp` (`%TEMP%` on Windows), but the paths are long. Ask for the path back and keep it before you move on. Temp is deliberate, because a handoff is a document in transit, not an artifact you maintain. Temp is also not durable, as the next question explains.
+**那 compact、clear 和 handoff 到底有什么区别？**
 
-**My handoff vanished between sessions.**
-Some environments clear temp between sessions (Codex is the reported case), and a reboot empties `/private/tmp`. If the next session isn't starting within the hour, or is starting under a different harness, copy the file somewhere durable yourself as soon as it's written. The same applies to anything the document *points at*: if a dispatch references other files in temp, the next agent can't follow it.
+每一个保留的东西都不同。`/compact` 压缩这份上下文并在一个新窗口里继续，所以你的意图留存下来。`/clear` 清空窗口，从零开始。当身后的一切都可丢弃时，这是对的；如果不可丢弃，你无法撤销。`/handoff` 写一份可移植的文件，所以工作能在移动到别处后留存。三者都把一份**[一手资料](https://www.aihero.dev/ai-coding-dictionary/primary-source)**（如实际发生的对话）变成一份**[二手资料](https://www.aihero.dev/ai-coding-dictionary/secondary-source)**（对它的总结）。继续是唯一不这么做的选项，所以你先把它排除掉。
 
-**How do I actually hand it to the next agent?**
-Open the fresh session and point it at the path: read this file, then continue. Point at the file rather than pasting the summary into a shell command. The shell mangles a summary that contains backticks or `$(...)` when you interpolate it into `claude "<summary>"`. The usual result is silent truncation rather than an error, so the new agent starts with an incomplete brief and nothing tells you.
+**我的交接文件去哪了？**
 
-**Is this the same as `/branch`, `--fork-session`, or the built-in `/handoff`?**
-They are similar, not identical. `/branch` isn't a shipped skill here; `/handoff` is the canonical name. A fork inherits an exact copy of the context; this skill produces a *targeted* compression aimed at a stated next task, in a file. Where a fork will do (same machine, same harness, same directory), a fork is less work. The file is the better choice when the destination is somewhere the fork can't go.
+它去了临时目录，这是关于这个 skill 报告最多的问题。skill 把它解析为 `$TMPDIR`，否则 `/tmp`（Windows 上是 `%TEMP%`），但这些路径很长。往前走之前，把路径要回来并记下来。用临时目录是有意的，因为交接是一份在途的文档，不是你要维护的产物。临时目录也不持久，下一个问题会解释。
 
-**When does something belong in `CLAUDE.md` instead?**
-Ask whether it's true next month. `CLAUDE.md` is standing context about the project, loaded into every session whether it's relevant or not. A handoff is about one piece of work in flight and is useless once that work lands. If you keep re-explaining a fact, it belongs in `CLAUDE.md`. A half-finished task belongs in a handoff.
+**我的交接文件在会话之间消失了。**
 
-**It captures the what, not the why.**
-This is a fair criticism, and people raise it often. Two things help. Pass the argument (tell it what the next session is for), so the skill keeps the reasoning that bears on *that* rather than flattening it. And watch for confident claims the session never verified, such as "X isn't built" or "Y is done". The document is dated, and it tells the next agent to check branches, PRs and issues before acting, but a belief written as a fact can still become a false premise for everything that follows. Read the document before you hand it over, and downgrade anything you only assumed.
+有些环境会在会话之间清空临时目录（报告的情形是 Codex），而重启会清空 `/private/tmp`。如果下一个会话不是在一小时内启动，或者要在不同框架下启动，文件一写好就自己把它复制到某个持久的地方。文档*指向*的任何东西也一样：如果一份交接引用了临时目录里的其他文件，下一个 agent 就追不过去。
 
-**Why is it a skill rather than a slash command?**
-Both work; they suit different situations. As a skill, it ships and updates through the same install path as everything else here, which makes it shareable. Its frontmatter, not the mechanism, is what stops the agent from firing it on its own.
+**我到底怎么把它交给下一个 agent？**
 
-## It's working if
+打开新会话，把它指向那个路径：读这个文件，然后继续。指向文件，而不是把摘要粘贴进一条 shell 命令。当你把摘要插值进 `claude "<summary>"` 时，shell 会毁掉含有反引号或 `$(...)` 的摘要。通常的结果不是报错，而是静默截断，于是新 agent 带着一份不完整的简报开始，而没有任何东西告诉你。
 
-- The document is a small fraction of the conversation, and the specs, issues and diffs appear in it as paths and URLs rather than as copied text.
-- You can read it cold, without the original session open, and know what to do next.
-- The fresh agent starts working instead of asking you to re-explain the setup.
-- In the fork case, your original session is unchanged when you come back to it.
-- The suggested-skills section names the skill you'd have reached for yourself.
-- Nothing in it is a key, a token, or a password.
+**这跟 `/branch`、`--fork-session` 或者内置的 `/handoff` 一样吗？**
 
-## Where it fits
+它们相似，但并不相同。这里 `/branch` 不是一个已发布的 skill；`/handoff` 才是规范的名字。分叉会继承一份精确的上下文副本；这个 skill 产出的是一份*有针对性的*压缩，瞄准一个陈述好的下一个任务，并放在文件里。在分叉可行的地方（同一台机器、同一个框架、同一个目录），分叉更省力。当目的地是分叉去不了的地方时，文件是更好的选择。
 
-`handoff` is a **reach-for-it-anytime standalone**. It works between sessions rather than inside a build chain. It is a narrow one, and you'll use it less often than the other four options at a phase boundary. Its closest neighbour is [prototype](https://aihero.dev/skills-prototype), because a prototype lives in its own directory and the round trip out and back is the move this skill is for. When you're at a boundary and unsure whether to continue, clear, hand off, delegate or compact, [ask-matt](https://aihero.dev/skills-ask-matt) has the tree that orders those five, and routes you across the rest of the set.
+**什么东西该放进 `CLAUDE.md`？**
+
+问它下个月是否还成立。`CLAUDE.md` 是关于项目的常驻上下文，不管相关与否都加载进每个会话。交接是关于一件在途的工作，一旦那件工作落地就没用了。如果你在反复解释某个事实，它属于 `CLAUDE.md`。一件做了一半的任务属于交接。
+
+**它只抓住了 "是什么"，没抓住 "为什么"。**
+
+这是一个公允的批评，人们经常提出。两件事有帮助。把参数传进去（告诉它下一个会话是做什么的），这样 skill 会保留与*那件事*相关的推理，而不是把它压平。还要留意会话从未验证过的自信论断，比如 "X 还没做" 或 "Y 做完了"。文档带日期，而且它告诉下一个 agent 在行动前检查分支、PR 和 issue，但一个被写成事实的信念仍可能成为后面一切的错误前提。交接前读一遍文档，把你只是假设的东西降级标明。
+
+**为什么它是 skill 而不是斜杠命令？**
+
+两者都行，适用于不同情形。作为 skill，它通过和这里其他一切相同的安装路径发布和更新，因而可分享。阻止 agent 自己触发它的，是它的 frontmatter，而不是机制。
+
+## 见效的标志
+
+- 文档只是对话的一小部分，规格、issue 和 diff 在它以路径和 URL 出现，而不是以复制的文本出现。
+- 你能冷读它，不用打开原始会话就知道下一步做什么。
+- 新 agent 直接开始工作，而不是请你重新解释背景。
+- 在分叉的情形里，你回来时原始会话没有变化。
+- suggested-skills 段落点名了你自己本来会去用的那个 skill。
+- 里面没有任何密钥、token 或密码。
+
+## 它在流程中的位置
+
+`handoff` 是一个**随时可用的独立 skill**。它工作在会话之间，而不是构建链内部。它是一个很窄的 skill，你用它的时候会比阶段边界上另外四个选项都少。它最接近的邻居是 [prototype](https://aihero.dev/skills-prototype)，因为原型活在它自己的目录里，来回这一趟正是这个 skill 针对的动作。当你站在一个边界上，不确定该继续、清空、交接、委派还是压缩时，[ask-matt](https://aihero.dev/skills-ask-matt) 有一棵给这五个选项排序的决策树，并会在整个 skill 集合里为你指路。

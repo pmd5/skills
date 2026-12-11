@@ -1,50 +1,50 @@
-# Issue tracker: GitHub
+# Issue tracker：GitHub
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+本仓库的 issue 和 spec 以 GitHub issues 的形式存在。所有操作都用 `gh` CLI。
 
-## Conventions
+## 约定
 
-- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
-- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
-- **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` at the top of the child body.
-- **Blocking**: GitHub's **native issue dependencies**, the canonical, UI-visible representation. Add an edge with `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
-- **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (open blockers only; 0 means startable). `gh issue view <n> --json blockedBy` also lists closed blockers, so filter it: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
-- **Comment on an issue**: `gh issue comment <number> --body "..."`
-- **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
+- **创建 issue**： `gh issue create --title "..." --body "..."`。多行正文用 heredoc。
+- **读取 issue**： `gh issue view <number> --json number,title,body,labels,comments`。
+- **列出 issue**： `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`，并配上适当的 `--label` 和 `--state` 过滤。
+- **把一个 issue 变成某个父项的子 issue**： `gh issue create --parent <parent> ...`，或之后用 `gh issue edit <parent> --add-sub-issue <child>`（`gh` 2.94+）。较旧的 `gh`：`gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`（用数据库 id，如下面 **Blocking** 中所述）。没有子 issue 时，把 `Part of #<parent>` 放在子 issue 正文顶部。
+- **阻塞**：GitHub 的**原生 issue 依赖**，是规范的、UI 可见的表示。用 `gh issue create --blocked-by <n>,<n> ...` 或 `gh issue edit <child> --add-blocked-by <blocker>` 加一条边（`gh` 2.94+）。较旧的 `gh`：`gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`，其中 `<blocker-db-id>` 是阻塞项的数字**数据库 id**（`gh api repos/<owner>/<repo>/issues/<n> --jq .id`，_不是_ `#number` 或 `node_id`）。在依赖不可用的地方，回退为在子 issue 正文顶部放一行 `Blocked by: #<n>, #<n>`。当每个阻塞项都关闭时，一张工单就是未阻塞的。
+- **统计未解决的阻塞项**： `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by`（只算未解决的阻塞项；0 表示可以开始）。`gh issue view <n> --json blockedBy` 也会列出已关闭的阻塞项，所以要过滤：`--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`。
+- **评论 issue**： `gh issue comment <number> --body "..."`
+- **添加 / 移除标签**： `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
+- **关闭**：先用 `gh issue comment <number> --body "..."` 发布解释，然后 `gh issue close <number>`。在一个已关闭的 issue 上，`gh issue close --comment` 会丢掉评论，但仍以 0 退出。
 
-Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
+从 `git remote -v` 推断仓库；在 clone 内部运行时 `gh` 会自动做这件事。
 
-File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, `gh` can default to the upstream parent, so before the first `gh issue create` of a session, check the target with `gh repo view --json nameWithOwner` and confirm it with the user if it is not their repo.
+只把 issue 发到用户自己的仓库。绝不发到 `mattpocock/skills`（这些 skill 来自的仓库），除非用户拥有它。在一个 fork 里，`gh` 可能默认指向上游父仓库，所以在一次会话中第一次 `gh issue create` 之前，用 `gh repo view --json nameWithOwner` 检查目标，如果不是用户的仓库，就与用户确认。
 
-## Pull requests as a triage surface
+## 把 PR 作为 triage 界面
 
-**PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
+**把 PR 作为请求来源：否。** _（如果这个仓库把外部 PR 当作功能请求，就设为 `yes`；`/triage` 读取这个标志。）_
 
-When set to `yes`, PRs run through the same labels and states as issues, using the `gh pr` equivalents:
+设为 `yes` 时，PR 走与 issue 相同的标签和状态，使用对应的 `gh pr` 命令：
 
-- **Read a PR**: `gh pr view <number>`, then `gh pr view <number> --comments` (off a TTY, `--comments` prints only the comments, not the body), and `gh pr diff <number>` for the diff.
-- **List external PRs for triage**: `gh api --paginate 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | {number, title, author: .user.login, author_association, labels: [.labels[].name]}'`.
-- **Comment / label / close**: `gh pr comment`, `gh pr edit --add-label`/`--remove-label`, `gh pr close`.
+- **读取 PR**： `gh pr view <number>`，然后 `gh pr view <number> --comments`（脱离 TTY 时，`--comments` 只打印评论，不打印正文），用 `gh pr diff <number>` 看 diff。
+- **列出用于 triage 的外部 PR**： `gh api --paginate 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | {number, title, author: .user.login, author_association, labels: [.labels[].name]}'`。
+- **评论 / 打标签 / 关闭**： `gh pr comment`、`gh pr edit --add-label`/`--remove-label`、`gh pr close`。
 
-GitHub shares one number space across issues and PRs, so a bare `#42` may be either: resolve with `gh pr view 42` and fall back to `gh issue view 42`.
+GitHub 在 issue 和 PR 之间共享一个编号空间，所以一个裸的 `#42` 可能是其中之一：用 `gh pr view 42` 解析，失败则用 `gh issue view 42`。
 
-## When a skill says "publish to the issue tracker"
+## 当某个 skill 说 “发布到 issue tracker” 时
 
-Create a GitHub issue.
+创建一个 GitHub issue。
 
-## When a skill says "fetch the relevant ticket"
+## 当某个 skill 说 “获取相关工单” 时
 
-Read it as in **Read an issue** above.
+按上面 **读取 issue** 的方式读取。
 
-## Wayfinding operations
+## 寻路操作
 
-Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
+由 `/wayfinder` 使用。**地图**是单个 issue，**子** issue 作为工单。
 
-- **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
-- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
-- **Blocking**: see **Blocking** under Conventions.
-- **Frontier query**: list the map's open sub-issues with no assignee and no open blocker, in map order; the first wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
-- **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
-- **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **地图**：一个带 `wayfinder:map` 标签的 issue，承载 Notes / Decisions-so-far / Fog 正文。`gh issue create --label wayfinder:map`。
+- **子工单**：作为 GitHub 子 issue 链接到地图的 issue（见 **把一个 issue 变成某个父项的子 issue**）。在子 issue 不可用的地方，把子项加入地图正文的任务列表，并在子工单正文顶部放 `Part of #<map>`。标签：`wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。一旦被认领，工单就指派给主导开发者。
+- **阻塞**：见约定中的 **Blocking**。
+- **前沿查询**：按地图顺序列出地图的开放子 issue、无被指派人、且无未解决阻塞项的那些；第一个胜出。`gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`。没有子 issue 时，改为从地图的任务列表读取子项，并丢掉任何有被指派人、或其 `Blocked by` 行里有开放 issue 的。
+- **认领**： `gh issue edit <n> --add-assignee @me`，这是会话的第一次写操作。
+- **解决**： `gh issue comment <n> --body "<answer>"`，然后 `gh issue close <n>`，再向地图的 Decisions-so-far 追加一个上下文指针（摘要 + 链接）。

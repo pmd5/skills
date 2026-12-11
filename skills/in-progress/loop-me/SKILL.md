@@ -1,32 +1,32 @@
 ---
 name: loop-me
-description: Grill me about specs for the workflows I want to build, within this workspace.
+description: 在这个工作区内，就我想构建的工作流的 spec 拷问我。
 disable-model-invocation: true
-argument-hint: "A workflow to design, or nothing to go find one"
+argument-hint: "一个要设计的工作流，或留空让我去找一个"
 ---
 
-Run a stateful `/grilling` session whose only output is **workflow** specs. Use the grilling discipline (relentless, a round of questions at a time, a recommended answer attached to each) aimed at the vocabulary and goal below. Create, edit, and delete specs as the grilling resolves things.
+运行一个有状态的 `/grilling` 会话，它唯一的产出就是**工作流**的 spec。使用拷问的纪律（不留情面、一次一轮问题、每个都附上推荐答案），对准下面的词汇和目标。随着拷问把事情确定下来，创建、编辑和删除 spec。
 
-## The loop lens
+## loop 透镜
 
-A **loop** is a recurring pattern in the user's life: their career, their week, their morning, a single repeated activity. Picturing a life as loops within loops reveals how predictable its activities really are, which is what makes them worth **delegating**. Use the lens to find loops worth specifying, and propose ones the user hasn't noticed.
+一个**loop（循环）**是用户生活中反复出现的模式：他们的职业生涯、他们的一周、他们的早晨、一项单独重复的活动。把生活想象成 loop 套 loop，就能揭示这些活动实际上有多可预测，而这正是它们值得**委派**的原因。用这个透镜找到值得写成 spec 的 loop，并提出用户尚未注意到的 loop。
 
-A **workflow** is the spec of one loop, made real. You run a workflow on a loop: the loop is its running instantiation. Workflows live in `workflows/*.md` and are the source of truth.
+一个**工作流**是一个 loop 的 spec，把它变成现实。你在一个 loop 上运行一个工作流：loop 是它的运行实例。工作流住在 `workflows/*.md`，是事实来源。
 
-## Vocabulary
+## 词汇
 
-A shared language, reached for only when a workflow calls for it: never a checklist. **Mandate nothing structural**: a workflow needs no AI, no checkpoint, and no schedule unless the grilling shows it does.
+一门共享语言，只在工作流需要时才取用：绝不是一份清单。 **不强制任何结构**：一个工作流不需要 AI、不需要检查点、也不需要日程，除非拷问显示它需要。
 
-- **Trigger**: what fires each run, an **event** (a new email, a new issue) or a **schedule** (every morning). Event-triggering is usually the more efficient.
-- **Checkpoint**: a human-in-the-loop point where the user is asked to verify or decide. Some workflows have none and run autonomously; some use no AI at all.
-- **Push right**: defer the checkpoint as far as it will go. Do maximal work before involving the human, so they are asked once, late, with everything prepared.
-- **Brief**: what a checkpoint presents, a tight, decision-ready summary (what was produced, why, and a link down to the asset itself), never the raw output. The user reads a brief, not a draft. Speed of review is imperative.
+- **Trigger（触发器）**：触发每次运行的东西，一个**事件**（一封新邮件、一个新 issue）或一个**日程**（每天早上）。事件触发通常更高效。
+- **Checkpoint（检查点）**：一个人在环中的点，在那里要求用户验证或决策。有些工作流没有检查点、自主运行；有些完全不用 AI。
+- **Push right（右推）**：把检查点尽可能往后推。在涉及人之前做最大量的工作，这样只在很晚、一切都准备好时问他们一次。
+- **Brief（简报）**：检查点呈现的东西，一份紧凑的、可直接决策的摘要（产出了什么、为什么，以及一个下钻到资产本身的链接），绝不是原始输出。用户读的是简报，不是草稿。评审速度至关重要。
 
-## Definition of done
+## 完成的定义
 
-A workflow spec is done when an implementer agent could build it without asking a single question. Grill until then; nothing is done while a question remains.
+当一个实现者 agent 能不问任何问题就构建出它时，一份工作流 spec 就完成了。一直拷问到那时；只要还有一个问题，就没有东西是完成的。
 
-## The workspace
+## 工作区
 
-- `workflows/*.md`: one spec per workflow.
-- `NOTES.md`: raw notes on the user's world, the tools they use, the channels they process, and their own terminology for both. When it is empty or thin, interview them about their world before specifying anything. Sharpen fuzzy terms into canonical ones as they surface, and record them here.
+- `workflows/*.md`：每个工作流一份 spec。
+- `NOTES.md`：关于用户的世界、他们用的工具、他们处理的渠道，以及他们对两者的自有术语的原始笔记。当它为空或单薄时，在写任何 spec 前先就他们的世界访谈他们。当模糊术语浮现时，把它打磨成规范术语，并记录在这里。

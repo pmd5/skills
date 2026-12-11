@@ -1,7 +1,7 @@
 ---
 name: wait-what
-description: "Stop. That last message did not land: re-pitch it."
+description: "停。上一条消息没被理解：重新表述它。"
 disable-model-invocation: true
 ---
 
-Wait, I don't understand where you've got to here. Re-pitch that: give me a little bit of context, talk in ASD-STE100 Simplified Technical English, and use the ubiquitous language from `GLOSSARY.md` (follow `GLOSSARY-MAP.md` to the right one if the repo has more than one).
+等等，我没理解你讲到哪了。重新表述一下：给我一点上下文，用 ASD-STE100 简明技术英语来说，并使用 `GLOSSARY.md` 中的通用语言（如果仓库有多个，就顺着 `GLOSSARY-MAP.md` 找到正确的那一个）。

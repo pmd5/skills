@@ -1,42 +1,42 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
+description: "用代码实现 /to-spec 和 /to-tickets 的结果。"
 disable-model-invocation: true
 ---
 
-You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
+已经为你提供了一份 spec。这份 spec 应该有关联的工单，描述如何实现它。
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+issue tracker 应该已经提供给你了。如果没有，告诉用户运行 `/setup-matt-pocock-skills`。
 
-The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
+目标是在一条**集成分支**上实现整份 spec，每张工单都按 issue tracker 关闭工作的方式来解析。
 
-The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
+工单不是一份步骤清单。它们是一张**任务图**，彼此之间存在阻塞关系。这意味着始终存在一个可以随时拿取的工单**前沿**。
 
-Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
+把所有动手的活，包括调试，都委派给子 agent，每个都用全新的上下文窗口启动。
 
-Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
+与子 agent 之间的通信应该精简。主要通过**上下文指针**沟通：指向 spec、工单、研究笔记和先前的提交。不要重复那些通过指针已经能拿到的信息。
 
-**Implementer subagents** should be run in the background where possible for maximum concurrency.
+**实现者子 agent** 应尽可能在后台运行，以获得最大并发。
 
-## Steps
+## 步骤
 
-1. Read the spec and tickets to understand the task graph.
+1. 阅读 spec 和工单，理解任务图。
 
-2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
+2. （可选）用一个**探索子 agent** 来开展工单所需的任何探索：相关的代码库文件或外部文档。确保探索子 agent 能保存文件：它应该把 markdown 笔记保存在仓库外的一个目录中，供所有后续子 agent 访问。这让**实现者子 agent** 能专注于实现而不是探索。
 
-3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
+3. 创建集成分支。如果 issue tracker 通过 PR 关闭工作，或用户要求开 PR，就在第 5 步首次合并之后开一个草稿 PR（一条没有任何提交领先 main 的分支是开不了 PR 的），标记为关闭这份 spec 和这些工单。
 
-4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
-   - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
+4. 为每张工单使用一个全新的**实现者子 agent**，每个都在自己的分支、自己的 worktree 中。每个实现者子 agent：
+   - 在开始前确认它的 worktree 基于集成分支，如果不是，就重置到集成分支；
+   - 用 `tdd` 调用 Skill 工具来构建这张工单；
+   - 在报告完成前，把集成分支的最新提交合并进自己的分支。
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+5. 一旦某个**实现者子 agent** 完成，就用一个**合并者子 agent** 把它工作合并到集成分支。
 
-6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
+6. 如果这改变了可用工单的**前沿**，就启动更多**实现者子 agent** 去处理新工单。这样能获得最大并发。
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
+7. 所有工单完成后，在集成分支上用 `code-review` 调用 Skill 工具。在一个全新的**实现者子 agent** 中修复评审提出的所有问题。
 
-8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+8. 如果存在草稿 PR，重写它的正文（保留关闭引用），把评审报告作为评论贴上去，并标记为可以评审。否则，按 issue tracker 关闭工作的方式解析每张工单，并报告集成分支。
 
-9. Clean up all **implementer subagent** worktrees.
+9. 清理所有**实现者子 agent** 的 worktree。

@@ -1,12 +1,12 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
+description: 针对高可信度的一手来源调查一个问题，并把发现以 Markdown 文件的形式记录在仓库里。当用户想要研究某个主题、收集文档或 API 事实，或把阅读的跑腿工作交给后台 agent 时使用。
 ---
 
-Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
+启动一个**后台 agent** 来做研究，这样你就能在它阅读时继续工作。用一个全新的上下文窗口启动它。
 
-Its job:
+它的工作：
 
-1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
-2. Write the findings to a single Markdown file, citing each claim's source.
-3. Save it where the repo already keeps such notes; match the existing convention, and if there is none, put it somewhere sensible and say where.
+1. 针对**一手来源**（官方文档、源代码、spec、第一方 API）调查这个问题，而不是针对它们的二手转述。让每条断言都追溯到拥有它的来源。
+2. 把发现写入一个单独的 Markdown 文件，为每条断言引用其来源。
+3. 把它保存在仓库已经存放这类笔记的地方；遵循已有约定，如果没有约定，就放在一个合理的位置并说明放在哪里。

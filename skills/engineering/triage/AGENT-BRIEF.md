@@ -1,207 +1,202 @@
-# Writing Agent Briefs
+# 写 Agent 简报
 
-An agent brief is a structured comment posted on a GitHub issue or PR when it moves to `ready-for-agent`. It is the authoritative specification that an AFK agent will work from. The original body and discussion are context: the agent brief is the contract.
+agent 简报是一个结构化的评论，当一个 issue 或 PR 移到 `ready-for-agent` 时发布在它上面。它是一个 AFK agent 将据此工作的权威规范。原始正文和讨论是上下文：agent 简报才是契约。
 
-The brief states **what the agent should do**, which stretches to both surfaces: for an issue, that's building the change from nothing; for a PR, it's what's left to do *to the existing diff*: finish it, close gaps, address review points. Same principles either way; the PR example below shows the difference.
+简报陈述的是 **agent 应该做什么**，这一点延伸到两种界面：对于 issue，那是从零构建改动；对于 PR，那是对*现有 diff* 还剩什么要做：完成它、补上缺口、处理评审意见。两种方式原则相同；下面的 PR 示例展示了差别。
 
-## Principles
+## 原则
 
-### Durability over precision
+### 持久性优先于精确性
 
-The issue may sit in `ready-for-agent` for days or weeks. The codebase will change in the meantime. Write the brief so it stays useful even as files are renamed, moved, or refactored.
+一个 issue 可能在 `ready-for-agent` 里待上几天或几周。其间代码库会变化。写简报时要让它即使当文件被重命名、移动或重构后仍然有用。
 
-- **Do** describe interfaces, types, and behavioral contracts
-- **Do** name specific types, function signatures, or config shapes that the agent should look for or modify
-- **Don't** reference file paths: they go stale
-- **Don't** reference line numbers
-- **Don't** assume the current implementation structure will remain the same
+- **要**描述接口、类型和行为契约
+- **要**点名 agent 应该查找或修改的具体类型、函数签名或配置形态
+- **不要**引用文件路径：它们会过时
+- **不要**引用行号
+- **不要**假设当前的实现结构会保持不变
 
-### Behavioral, not procedural
+### 行为化，而非流程化
 
-Describe **what** the system should do, not **how** to implement it. The agent will explore the codebase fresh and make its own implementation decisions.
+描述系统**应该做什么**，而不是**怎么实现**。agent 会重新探索代码库，自己做实现决策。
 
-- **Good:** "The `SkillConfig` type should accept an optional `schedule` field of type `CronExpression`"
-- **Bad:** "Open src/types/skill.ts and add a schedule field on line 42"
-- **Good:** "When a user runs `/triage` with no arguments, they should see a summary of issues needing attention"
-- **Bad:** "Add a switch statement in the main handler function"
+- **好：** “`SkillConfig` 类型应该接受一个可选的、类型为 `CronExpression` 的 `schedule` 字段”
+- **坏：** “打开 src/types/skill.ts，在第 42 行加一个 schedule 字段”
+- **好：** “当用户不带参数运行 `/triage` 时，他们应该看到一个需要关注的 issue 摘要”
+- **坏：** “在主处理函数里加一个 switch 语句”
 
-### Complete acceptance criteria
+### 完整的验收标准
 
-The agent needs to know when it's done. Every agent brief must have concrete, testable acceptance criteria. Each criterion should be independently verifiable.
+agent 需要知道自己什么时候算完成。每份 agent 简报都必须有具体的、可测试的验收标准。每条标准都应该能被独立验证。
 
-- **Good:** "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
-- **Bad:** "Triage should work correctly"
+- **好：** “运行 `gh issue list --label needs-triage` 返回的是已经过初步分类的 issue”
+- **坏：** “triage 应该正常工作”
 
-### Explicit scope boundaries
+### 明确的范围边界
 
-State what is out of scope. This prevents the agent from gold-plating or making assumptions about adjacent features.
+说明什么在范围之外。这能防止 agent 画蛇添足，或对相邻功能做假设。
 
-## Template
-
-```markdown
-## Agent Brief
-
-**Category:** bug / enhancement
-**Summary:** one-line description of what needs to happen
-
-**Current behavior:**
-Describe what happens now. For bugs, this is the broken behavior.
-For enhancements, this is the status quo the feature builds on.
-
-**Desired behavior:**
-Describe what should happen after the agent's work is complete.
-Be specific about edge cases and error conditions.
-
-**Key interfaces:**
-- `TypeName`: what needs to change and why
-- `functionName()` return type: what it currently returns vs what it should return
-- Config shape: any new configuration options needed
-
-**Acceptance criteria:**
-- [ ] Specific, testable criterion 1
-- [ ] Specific, testable criterion 2
-- [ ] Specific, testable criterion 3
-
-**Out of scope:**
-- Thing that should NOT be changed or addressed in this issue
-- Adjacent feature that might seem related but is separate
-```
-
-## Examples
-
-### Good agent brief (bug)
+## 模板
 
 ```markdown
-## Agent Brief
+## Agent 简报
 
-**Category:** bug
-**Summary:** Skill description truncation drops mid-word, producing broken output
+**类别：** bug / enhancement
+**摘要：** 一句话描述需要发生什么
 
-**Current behavior:**
-When a skill description exceeds 1024 characters, it is truncated at exactly
-1024 characters regardless of word boundaries. This produces descriptions
-that end mid-word (e.g. "Use when the user wants to confi").
+**当前行为：**
+描述现在会发生什么。对于 bug，这是坏掉的行为。
+对于 enhancement，这是该功能所基于的现状。
 
-**Desired behavior:**
-Truncation should break at the last word boundary before 1024 characters
-and append "..." to indicate truncation.
+**期望行为：**
+描述 agent 的工作完成后应该发生什么。
+对边界情况和错误条件要具体。
 
-**Key interfaces:**
-- The `SkillMetadata` type's `description` field: no type change needed,
-  but the validation/processing logic that populates it needs to respect
-  word boundaries
-- Any function that reads SKILL.md frontmatter and extracts the description
+**关键接口：**
+- `TypeName`：需要改什么以及为什么
+- `functionName()` 返回类型：它当前返回什么 vs 它应该返回什么
+- 配置形态：需要的任何新配置选项
 
-**Acceptance criteria:**
-- [ ] Descriptions under 1024 chars are unchanged
-- [ ] Descriptions over 1024 chars are truncated at the last word boundary
-      before 1024 chars
-- [ ] Truncated descriptions end with "..."
-- [ ] The total length including "..." does not exceed 1024 chars
+**验收标准：**
+- [ ] 具体的、可测试的标准 1
+- [ ] 具体的、可测试的标准 2
+- [ ] 具体的、可测试的标准 3
 
-**Out of scope:**
-- Changing the 1024 char limit itself
-- Multi-line description support
+**范围外：**
+- 这个 issue 中不应该改动或处理的东西
+- 看起来可能相关、实则独立的功能
 ```
 
-### Good agent brief (enhancement)
+## 示例
+
+### 好的 agent 简报（bug）
 
 ```markdown
-## Agent Brief
+## Agent 简报
 
-**Category:** enhancement
-**Summary:** Add `.out-of-scope/` directory support for tracking rejected feature requests
+**类别：** bug
+**摘要：** Skill 描述在截断时丢掉半个词，产出损坏的输出
 
-**Current behavior:**
-When a feature request is rejected, the issue is closed with a `wontfix` label
-and a comment. There is no persistent record of the decision or reasoning.
-Future similar requests require the maintainer to recall or search for the
-prior discussion.
+**当前行为：**
+当一个 skill 描述超过 1024 个字符时，它会被恰好在第
+1024 个字符处截断，而不考虑词的边界。这会产生以半个词结尾的
+描述（例如 “Use when the user wants to confi”）。
 
-**Desired behavior:**
-Rejected feature requests should be documented in `.out-of-scope/<concept>.md`
-files that capture the decision, reasoning, and links to all issues that
-requested the feature. When triaging new issues, these files should be
-checked for matches.
+**期望行为：**
+截断应该在第 1024 个字符之前的最后一个词边界处断开，
+并追加 “...” 来表示发生了截断。
 
-**Key interfaces:**
-- Markdown file format in `.out-of-scope/`: each file should have a
-  `# Concept Name` heading, a `**Decision:**` line, a `**Reason:**` line,
-  and a `**Prior requests:**` list with issue links
-- The triage workflow should read all `.out-of-scope/*.md` files early
-  and match incoming issues against them by concept similarity
+**关键接口：**
+- `SkillMetadata` 类型的 `description` 字段：不需要类型改动，
+  但填充它的验证/处理逻辑需要尊重词边界
+- 任何读取 SKILL.md frontmatter 并提取描述的 function
 
-**Acceptance criteria:**
-- [ ] Closing a feature as wontfix creates/updates a file in `.out-of-scope/`
-- [ ] The file includes the decision, reasoning, and link to the closed issue
-- [ ] If a matching `.out-of-scope/` file already exists, the new issue is
-      appended to its "Prior requests" list rather than creating a duplicate
-- [ ] During triage, existing `.out-of-scope/` files are checked and surfaced
-      when a new issue matches a prior rejection
+**验收标准：**
+- [ ] 少于 1024 字符的描述保持不变
+- [ ] 超过 1024 字符的描述在第 1024 字符之前的最后一个词边界处截断
+- [ ] 被截断的描述以 “...” 结尾
+- [ ] 包含 “...” 在内的总长度不超过 1024 字符
 
-**Out of scope:**
-- Automated matching (human confirms the match)
-- Reopening previously rejected features
-- Bug reports (only enhancement rejections go to `.out-of-scope/`)
+**范围外：**
+- 改动 1024 字符这个上限本身
+- 多行描述支持
 ```
 
-### Good agent brief (PR)
-
-For a PR, "Current behavior" describes the state of the diff, and the brief asks the agent to finish or fix it rather than build from scratch.
+### 好的 agent 简报（enhancement）
 
 ```markdown
-## Agent Brief
+## Agent 简报
 
-**Category:** enhancement
-**Summary:** Finish the contributor's `--json` output flag for `triage list`
+**类别：** enhancement
+**摘要：** 增加 `.out-of-scope/` 目录支持，用于跟踪被拒绝的功能请求
 
-**Current behavior:**
-The PR adds a `--json` flag that serializes the issue list to JSON. The happy
-path works and the diff matches the project's command structure. Two gaps
-remain: errors are still printed as human text (not JSON), and the new flag has
-no test coverage.
+**当前行为：**
+当一个功能请求被拒绝时，issue 会以 `wontfix` 标签和一条评论关闭。
+对于这个决策或推理，没有任何持久记录。
+未来相似的请求需要维护者回忆或搜索先前的讨论。
 
-**Desired behavior:**
-With `--json`, all output (including errors) is well-formed JSON on stdout,
-and the command's exit codes are unchanged. The existing human-readable output
-is untouched when the flag is absent.
+**期望行为：**
+被拒绝的功能请求应记录在 `.out-of-scope/<concept>.md` 文件中，
+这些文件捕获决策、推理，以及指向所有请求过该功能的 issue 的链接。
+当对新 issue 做 triage 时，应检查这些文件是否匹配。
 
-**Key interfaces:**
-- The command's error path should emit `{ "error": string }` under `--json`
-  instead of the plain-text error
-- Reuse the existing serializer the PR already added; don't introduce a second
+**关键接口：**
+- `.out-of-scope/` 中的 Markdown 文件格式：每个文件应有一个
+  `# Concept Name` 标题、一行 `**Decision:**`、一行 `**Reason:**`，
+  以及一个带 issue 链接的 `**Prior requests:**` 列表
+- triage 工作流应尽早读取所有 `.out-of-scope/*.md` 文件，
+  并按概念相似度将新来的 issue 与它们匹配
 
-**Acceptance criteria:**
-- [ ] `triage list --json` emits valid JSON for both success and error cases
-- [ ] Exit codes match the non-JSON command
-- [ ] A test covers the `--json` success output and one error case
-- [ ] Default (non-JSON) output is byte-for-byte unchanged
+**验收标准：**
+- [ ] 把一个功能关闭为 wontfix 会创建/更新 `.out-of-scope/` 中的一个文件
+- [ ] 该文件包含决策、推理，以及指向已关闭 issue 的链接
+- [ ] 如果已存在匹配的 `.out-of-scope/` 文件，新 issue 会被追加到它的
+      “Prior requests” 列表，而不是创建一个重复的
+- [ ] 在 triage 期间，会检查已有的 `.out-of-scope/` 文件，并当一个新 issue
+      匹配某次先前的拒绝时呈现出来
 
-**Out of scope:**
-- Adding `--json` to any other command
-- Changing the JSON shape of the success payload the PR already defined
+**范围外：**
+- 自动匹配（由人确认匹配）
+- 重新打开先前被拒绝的功能
+- bug 报告（只有 enhancement 的拒绝才进 `.out-of-scope/`）
 ```
 
-### Bad agent brief
+### 好的 agent 简报（PR）
+
+对于一个 PR，“当前行为” 描述的是 diff 的状态，简报要求 agent 完成或修复它，而不是从头构建。
 
 ```markdown
-## Agent Brief
+## Agent 简报
 
-**Summary:** Fix the triage bug
+**类别：** enhancement
+**摘要：** 完成贡献者为 `triage list` 添加的 `--json` 输出标志
 
-**What to do:**
-The triage thing is broken. Look at the main file and fix it.
-The function around line 150 has the issue.
+**当前行为：**
+这个 PR 增加了一个 `--json` 标志，把 issue 列表序列化为 JSON。
+顺利路径可用，且 diff 与项目的命令结构相符。还剩两处缺口：
+错误仍以人类文本打印（而非 JSON），而且新标志没有测试覆盖。
 
-**Files to change:**
-- src/triage/handler.ts (line 150)
-- src/types.ts (line 42)
+**期望行为：**
+带上 `--json` 时，所有输出（包括错误）都是 stdout 上格式良好的 JSON，
+且命令的退出码不变。当标志不存在时，已有的人类可读输出不受影响。
+
+**关键接口：**
+- 命令的错误路径应在 `--json` 下发出 `{ "error": string }`，
+  而不是纯文本错误
+- 复用 PR 已经加上的那个序列化器；不要引入第二个
+
+**验收标准：**
+- [ ] `triage list --json` 对成功和错误情形都发出有效的 JSON
+- [ ] 退出码与非 JSON 命令一致
+- [ ] 有一个测试覆盖 `--json` 的成功输出和一个错误情形
+- [ ] 默认（非 JSON）输出逐字节不变
+
+**范围外：**
+- 给任何其他命令加 `--json`
+- 改动 PR 已经定义的成功 payload 的 JSON 形态
 ```
 
-This is bad because:
-- No category
-- Vague description ("the triage thing is broken")
-- References file paths and line numbers that will go stale
-- No acceptance criteria
-- No scope boundaries
-- No description of current vs desired behavior
+### 坏的 agent 简报
+
+```markdown
+## Agent 简报
+
+**摘要：** 修复 triage 的 bug
+
+**要做什么：**
+triage 那个东西坏了。看看主文件然后修好它。
+第 150 行附近的函数有问题。
+
+**要改的文件：**
+- src/triage/handler.ts（第 150 行）
+- src/types.ts（第 42 行）
+```
+
+它之所以坏，是因为：
+
+- 没有类别
+- 描述含糊（“triage 那个东西坏了”）
+- 引用了会过时的文件路径和行号
+- 没有验收标准
+- 没有范围边界
+- 没有描述当前行为与期望行为的差别

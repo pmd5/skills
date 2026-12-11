@@ -1,67 +1,73 @@
-## What it does
+## 它做什么
 
-`prototype` writes **throwaway code that answers a question**: does this state model feel right, or what should this screen look like. The question comes first and decides what you build. A prototype that answers the wrong question is wasted, however good it looks.
+`prototype` 写的是**用来回答一个问题的临时代码**：这个状态模型感觉对不对，或者这个界面该长什么样。问题先提出，并决定你构建什么。一个回答了错误问题的原型就是浪费，无论它看起来多好。
 
-Throwaway is a constraint on how the code is *written*, not a promise to destroy it. No tests, no error handling beyond what makes it run, no abstractions, no persistence, because none of that helps you learn the one thing you're trying to learn. Two things survive. The answer goes into the real code, and the prototype goes onto a branch out of main as evidence for the answer.
+"临时" 是对代码*怎么写*的约束，而不是要销毁它的承诺。不写测试，不做超出让它跑起来所需的错误处理，不做抽象，不做持久化，因为这些都不能帮你弄明白你想弄明白的那件事。有两样东西会留下来。答案进入真正的代码，原型则放到 main 之外的一条分支上，作为答案的证据。
 
-## When to reach for it
+## 何时使用
 
-Type `/prototype`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when a task fits.
+输入 `/prototype`，或者当任务匹配时，[agent](https://www.aihero.dev/ai-coding-dictionary/agent) 会自动使用它。
 
-Reach for it the moment you hit a question you can't settle by talking: a state machine whose edge cases you can't hold in your head, a screen you can't picture until you see three versions side by side. [Grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) sessions grow long on these questions. The agent rephrases, you guess, and the scope grows. Stop grilling, build the throwaway version, look at it, then answer in one line. If instead something already built is misbehaving and you want to know why, use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs); prototyping explores what to build, not why the built thing is broken.
+当你碰到一个靠谈论无法解决的问题时，就使用它：一个边界情况你无法在脑中推演的状态机，一个要把三个版本并排看才能想象出来的界面。[grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) 会话往往在这类问题上变得冗长。agent 反复换说法，你不断猜，范围不断扩大。停止 grilling，做出临时版本，看着它，然后用一句话回答。相反，如果某个已经建好的东西行为异常而你想知道原因，用 [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs)；原型探索的是要构建什么，而不是为什么已构建的东西坏了。
 
-You will also arrive here without choosing to. [wayfinder](https://aihero.dev/skills-wayfinder) files `prototype` decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) on its map, and you work one with this skill.
+你也会在没有主动选择的情况下来到这里。[wayfinder](https://aihero.dev/skills-wayfinder) 会在它的总览图上挂出 `prototype` 类型的决策[工单](https://www.aihero.dev/ai-coding-dictionary/ticket)，你就用这个 skill 来处理其中一张。
 
-## Two branches
+## 两条分支
 
-The question picks the branch, and the branches produce different artifacts:
+问题决定走哪条分支，而两条分支产出不同的东西：
 
-- **"Does this logic / state model feel right?"**: a **single shareable HTML file**. One self-contained page, no build and no server, that someone opens by double-clicking. It carries a labelled state panel that re-renders after every click, free-play buttons for poking at the model in any order, and tabbed **guided walkthroughs** (one scenario per tab, each with the ordered buttons to press underneath it). Everything is labelled in domain language, so you can hand it to a designer, a PM or a domain expert and let them try the model themselves. The logic behind the page is a small pure module (a reducer, a machine, a set of functions) with no DOM code in it, so you can move the validated version straight into the real code.
-- **"What should this look like?"**: several **radically different** UI variations on one route, switchable from a floating bottom bar and a `?variant=` URL param. Variants must disagree about structure, not colour; three card grids with small tweaks answer nothing. They render inside a real page wherever possible, against real data and real density, because a variant judged on an empty page always looks fine.
+- **"这个逻辑 / 状态模型感觉对不对？"**：产出一个**可分享的单一 HTML 文件**。一个自包含的页面，无需构建、无需服务器，别人双击就能打开。它带一个带标签的状态面板，每次点击后重新渲染，有可以自由摆弄模型的按钮，还有带标签页的**引导式演示**（每个标签页一个场景，下面列出要按顺序按下的按钮）。所有东西都用领域语言标注，这样你可以把它交给设计师、PM 或领域专家，让他们自己试着操作模型。页面背后的逻辑是一个小型纯模块（reducer、状态机或一组函数），里面没有 DOM 代码，所以你能把验证过的版本直接搬进真正的代码。
+- **"这该长什么样？"**：在同一条路由上做出几个**截然不同**的 UI 变体，通过底部悬浮栏和 `?variant=` URL 参数切换。变体必须在结构上不同，而不只是颜色不同；三套只有细微差别的卡片网格说明不了任何问题。只要可能，就让它们在真实页面里、用真实数据和真实密度渲染，因为一个在空页面上评判的变体看起来总是没问题。
 
-Both keep state in memory, start with no setup, and show you the full state after every step. The moment you find yourself hardening one (adding a test, wiring the real database, generalising for a case you might want later), you have stopped prototyping.
+两者都把状态保存在内存里，无需设置即可启动，并在每一步之后向你展示完整状态。一旦你发现自己在加固其中一个（加测试、接上真实数据库、为将来可能用到的情况做泛化），你就已经不再做原型了。
 
-## The prototype is a primary source
+## 原型是一手资料
 
-A finished prototype leaves two things, and they go to different places.
+一个完成的原型会留下两样东西，它们去往不同的地方。
 
-You record the **answer** (the verdict plus the question it settled) somewhere permanent: a commit message, an ADR, the implementation issue. Main keeps the answer, in the real code.
+你把**答案**（结论以及它所解决的问题）记录在某个持久的地方：commit message、ADR 或实现 issue。main 保留答案，也就是真正的代码。
 
-The **prototype** is the runnable evidence the answer came from, and you do not delete it. It doesn't belong in main either, because nobody maintains it and it goes stale fast. So you commit it to a throwaway `prototype/<name>` branch out of main, never merge it, and leave a [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) to that branch on the implementation issue. Main stays clean, and whoever picks the work up next can find and re-run the prototype.
+**原型**是答案赖以得出、可运行的证据，你不删除它。它也不属于 main，因为没人维护它，而且它很快过时。所以你把它提交到从 main 分出的一条一次性 `prototype/<name>` 分支上，永不合并，并在实现 issue 上留一个指向该分支的[上下文指针](https://www.aihero.dev/ai-coding-dictionary/context-pointer)。main 保持干净，而下一个接手工作的人能找到并重新运行这个原型。
 
-## Common questions
+## 常见问题
 
-**Wait, isn't the prototype supposed to be deleted?**
-Not any more. It used to be: build it, keep the answer, bin the code. The strongest objection to that was not about speed. It was *who picks up the work next [session](https://www.aihero.dev/ai-coding-dictionary/session), and what do they have to work from?* A prose summary of a prototype loses the thing that made it convincing. So the skill now treats the prototype as a [primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source). It lands on a `prototype/<name>` branch out of main and the implementation issue points at it. What changed is where the code lives, not the discipline; it still never merges into main.
+**等等，原型不是应该被删掉吗？**
 
-**It used to build a terminal app. Where did that go?**
-The logic branch now emits a single shareable HTML file instead. A terminal app can only be driven by someone with the repo cloned and a runtime installed, which rules out the people whose opinion the prototype needs: the designer, the PM, the domain expert who knows what the state model is supposed to mean. One self-contained file that opens by double-click and still works after being emailed can be driven by anyone. The pure logic module underneath is unchanged, and is still the part you move into the real code.
+现在不是了。过去是：做出来，留下答案，扔掉代码。对此最强烈的反对意见不是关于速度，而是*下一个[会话](https://www.aihero.dev/ai-coding-dictionary/session)谁来接手，他们手里有什么可依据？* 一段关于原型的文字总结丢掉了让它有说服力的东西。所以这个 skill 现在把原型当作[一手资料](https://www.aihero.dev/ai-coding-dictionary/primary-source)。它落在从 main 分出的 `prototype/<name>` 分支上，实现 issue 指向它。改变的是代码存放的位置，而不是纪律：它仍然永不合并进 main。
 
-**An agent told me to `/prototype` when I should have been implementing.**
-This is a known naming problem. An agent that does not know the flow reads `prototype`, a generic and appealing word, as "the obvious next step" once tickets exist. So agents recommend it by name even where the design was settled in conversation. If you already know what to build, the next step is `/implement`, per ticket. Reach for a prototype only when a specific design question is unresolved and talking won't resolve it.
+**它以前会构建一个终端应用。那个去哪了？**
 
-**Should I prototype the whole application before building any of its production features (say, to demo it to prospects)?**
-That is a different artifact that happens to share this skill's name. A prototype here is scoped to one question, and "what is the whole app?" isn't one. A full-app prototype has no natural stopping point, so it drifts into being the production app: the cleanup pass never happens, and code written under prototype rules (no tests, no error handling) ends up in front of users. If you need a sales demo, build it as a demo on purpose and be explicit that none of it is production. If you need to settle a design question, cut it down to that question.
+逻辑分支现在改为产出一个可分享的单一 HTML 文件。终端应用只能由克隆了仓库并装好运行时的人来操作，这就排除了原型最需要其意见的人：设计师、PM、懂状态模型该表示什么的领域专家。一个双击即可打开、邮件转发后仍能用的自包含文件，任何人都能操作。底下的纯逻辑模块没有变化，仍然是你搬进真正代码的那部分。
 
-**How do I run it in its own session?**
-A prototype lives in its own directory and generates a lot of [context](https://www.aihero.dev/ai-coding-dictionary/context) you don't want in the thread that asked the question, so run it somewhere else and bring back only the answer. Use [handoff](https://aihero.dev/skills-handoff) to move the work into that session and to bring the answer back.
+**agent 在本该实现的时候让我 `/prototype`。**
 
-**Isn't this the fastest possible way to burn tokens?**
-It can be, if you prototype questions you could have answered by talking, or let one prototype sprawl across a whole feature. The comparison that matters isn't tokens against zero; it's [tokens](https://www.aihero.dev/ai-coding-dictionary/token) against building the wrong state model and finding out after it has production callers. Keep the question narrow and the run short, and the spend stays proportionate.
+这是一个已知的命名问题。一个不了解流程的 agent 会把 `prototype` 这个通用而有吸引力的词，在有工单之后读成 "显而易见的下一步"。所以 agent 会按名字推荐它，即便设计早已在讨论中敲定。如果你已经知道要构建什么，下一步是按工单 `/implement`。只有当某个具体的设计问题悬而未决、且靠谈论解决不了时，才使用原型。
 
-## It's working if
+**我该不该在构建任何生产功能之前先给整个应用做原型（比如向潜在客户演示）？**
 
-- You can say in one sentence what question the prototype exists to answer, and it's written at the top of the demo, not just in your head.
-- Someone who doesn't read code can drive the logic demo. They open the file, press the buttons in a walkthrough tab, and describe what they see in their own words.
-- Someone says "wait, that shouldn't be possible" or "huh, I assumed X". That's a bug in the *idea*, which is what the prototype is for.
-- The UI variants disagree about layout and information hierarchy, not just colour and copy, and the feedback you get is "the header from B with the sidebar from C".
-- It is answered in one sitting. If you're still building it a day later, the question was too big; split it.
-- When it's over, main contains the decision and none of the prototype, and the implementation issue points at the branch that still holds it.
+那是另一种东西，只是碰巧和这个 skill 同名。这里的原型只针对一个问题，而 "整个应用是什么样" 不是一个问题。全应用原型没有自然的停止点，于是它会漂移成生产应用：清理那一步永远不会发生，按原型规则写出的代码（没有测试、没有错误处理）最终出现在用户面前。如果你需要销售演示，就刻意把它做成一个 demo，并明确说明其中没有一样是生产代码。如果你需要解决一个设计问题，就把它收缩到那个问题。
 
-## Where it fits
+**怎么在独立会话里运行它？**
 
-`prototype` is a **reach-for-it-anytime standalone**: you use it to settle one design question, then go back to your work. Another skill also runs it.
+原型活在自己的目录里，并生成大量你不想带进提问线程里的[上下文](https://www.aihero.dev/ai-coding-dictionary/context)，所以到别处运行它，只把答案带回来。用 [handoff](https://aihero.dev/skills-handoff) 把工作转移进那个会话，再把答案带回来。
 
-The skill that runs it most is [wayfinder](https://aihero.dev/skills-wayfinder). A wayfinder map is made of **decision tickets**, and `prototype` is one of the four types a ticket can be: the one used when the blocking question is "how should this look" or "how should it behave", which no amount of discussion resolves. When a discussion is vague, wayfinder makes something concrete to react to, and this skill builds that thing. The answer resolves a prototype ticket, and the map links to the prototype as an asset.
+**这难道不是烧掉 token 的最快方式吗？**
 
-The other neighbours are upstream and downstream of that. [grill-me](https://aihero.dev/skills-grill-me) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) answer grillable questions; the ungrillable ones come here instead, and the one-line answer goes back into the interview. Downstream, a validated state model or UI direction becomes settled input for [to-spec](https://aihero.dev/skills-to-spec), which can inline the decision-rich snippet the prototype produced rather than describing it in prose. For anything else, [ask-matt](https://aihero.dev/skills-ask-matt) routes you over the whole set.
+如果你为本可以靠谈论回答的问题做原型，或者让一个原型蔓延到整个功能，那确实可能是。真正该做的比较不是拿 token 和零比，而是拿 [token](https://www.aihero.dev/ai-coding-dictionary/token) 和 "构建了错误的状态模型、直到它有了生产调用方才发现" 比。把问题收窄、把运行缩短，花费就保持相称。
+
+## 见效的标志
+
+- 你能用一句话说清原型是为了回答什么问题，而且这句话写在演示页面顶部，不只是在你脑子里。
+- 不读代码的人也能操作这个逻辑演示。他们打开文件，按某个演示标签页里的按钮，用自己的话描述看到的现象。
+- 有人说 "等等，那不可能" 或 "咦，我以为是 X"。那是*想法*里的 bug，正是原型的用途所在。
+- UI 变体在布局和信息层级上不同，而不只是颜色和文案不同，你得到的反馈是 "要 B 的头部配 C 的侧边栏"。
+- 它能在一坐之内完成。如果过了一天你还在做，说明问题太大了；拆开它。
+- 结束时，main 里有决策而没有原型，实现 issue 指向仍保存着原型的那条分支。
+
+## 它在流程中的位置
+
+`prototype` 是一个**随时可用的独立 skill**：你用它解决一个设计问题，然后回到自己的工作。另一个 skill 也会运行它。
+
+最常运行它的是 [wayfinder](https://aihero.dev/skills-wayfinder)。wayfinder 总览图由**决策工单**构成，而 `prototype` 是工单能有的四种类型之一：当阻塞性问题是 "这该长什么样" 或 "这该如何表现"、再多的讨论也解决不了时，就用它。当讨论含糊不清时，wayfinder 就造出一个具体可反应的东西，而这个 skill 负责造出那个东西。答案解决了一张原型工单，总览图把原型作为一个资产链接过去。
+
+其他邻居在这个流程的上游和下游。上游，[grill-me](https://aihero.dev/skills-grill-me) 和 [grill-with-docs](https://aihero.dev/skills-grill-with-docs) 回答可 grilling 的问题；不可 grilling 的来到这里，一句话的答案再回到访谈中。下游，一个验证过的状态模型或 UI 方向成为 [to-spec](https://aihero.dev/skills-to-spec) 的既定输入，后者可以直接内联原型产出的那段富含决策的片段，而不用文字去描述它。其他任何情况，[ask-matt](https://aihero.dev/skills-ask-matt) 会在整个 skill 集合里为你指路。

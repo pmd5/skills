@@ -1,8 +1,8 @@
-# HTML Report Format
+# HTML 报告格式
 
-The architectural review is rendered as a single self-contained HTML file in the OS temp directory. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
+架构评审渲染为操作系统临时目录中的一个自包含 HTML 文件。Tailwind 和 Mermaid 都来自 CDN。Mermaid 能可靠地处理图状图；手工构建的 div 和内联 SVG 处理更具编辑感的视觉（体量图、剖面图）。把两者混用：不要什么都依赖 Mermaid，那样会开始显得千篇一律。
 
-## Scaffold
+## 脚手架
 
 ```html
 <!doctype html>
@@ -16,8 +16,8 @@ The architectural review is rendered as a single self-contained HTML file in the
       mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
     </script>
     <style>
-      /* small custom layer for things Tailwind doesn't cover cleanly:
-         dashed seam lines, hand-drawn-feeling arrow heads, etc. */
+      /* 为 Tailwind 覆盖不干净的东西加一小层自定义样式：
+         虚线接缝、手绘感的箭头等等 */
       .seam { stroke-dasharray: 4 4; }
       .leak { stroke: #dc2626; }
       .deep { background: linear-gradient(135deg, #0f172a, #1e293b); }
@@ -33,34 +33,34 @@ The architectural review is rendered as a single self-contained HTML file in the
 </html>
 ```
 
-## Header
+## 页头
 
-Repo name, date, and a compact legend: solid box = module, dashed line = seam, red arrow = leakage, thick dark box = deep module. No introduction paragraph. Straight into the candidates.
+仓库名、日期，以及一个紧凑的图例：实线框 = 模块，虚线 = 接缝，红色箭头 = 泄露，粗深色框 = 深模块。不要介绍段落。直接进入候选。
 
-## Candidate card
+## 候选卡片
 
-The diagrams carry the weight. Prose is sparse, plain, and uses the glossary terms (from the `/codebase-design` skill) without ceremony.
+图承担主要分量。散文要少、朴素，并直接使用术语表词汇（来自 `/codebase-design` skill），不要客套。
 
-Each candidate is one `<article>`:
+每个候选是一张 `<article>`：
 
-- **Title**: short, names the deepening (e.g. "Collapse the Order intake pipeline").
-- **Badge row**: recommendation strength (`Strong` = emerald, `Worth exploring` = amber, `Speculative` = slate), plus a tag for the dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`).
-- **Files**: monospaced list, `font-mono text-sm`.
-- **Before / After diagram**: the centrepiece. Two columns, side by side. See patterns below.
-- **Problem**: one sentence. What hurts.
-- **Solution**: one sentence. What changes.
-- **Wins**: bullets, ≤6 words each. e.g. "Tests hit one interface", "Pricing logic stops leaking", "Delete 4 shallow wrappers".
-- **ADR callout** (if applicable): one line in an amber-tinted box.
+- **标题**：简短，命名这次深化（例如 “Collapse the Order intake pipeline”）。
+- **徽章行**：推荐强度（`Strong` = 绿宝石色，`Worth exploring` = 琥珀色，`Speculative` = 石板色），外加一个依赖类别的标签（`in-process`、`local-substitutable`、`ports & adapters`、`mock`）。
+- **文件**：等宽字体列表，`font-mono text-sm`。
+- **前后图**：核心。两列，并排。见下面的模式。
+- **问题**：一句话。痛在哪里。
+- **方案**：一句话。改什么。
+- **收益**：要点，每条不超过 6 个词。例如 “Tests hit one interface”、“Pricing logic stops leaking”、“Delete 4 shallow wrappers”。
+- **ADR 提示**（如适用）：琥珀色框里的一行。
 
-No paragraphs of explanation. If the diagram needs a paragraph to be understood, redraw the diagram.
+不要成段的解释。如果一张图需要一段话才能被理解，就重画那张图。
 
-## Diagram patterns
+## 图形模式
 
-Pick the pattern that fits the candidate. Mix them. Don't make every diagram look the same. Variety is part of the point.
+选适合候选的模式。把它们混用。不要让每张图看起来都一样。多样性本身就是要点。
 
-### Mermaid graph (the workhorse for dependencies / call flow)
+### Mermaid 图（依赖 / 调用流的主力）
 
-Use a Mermaid `flowchart` or `graph` when the point is "X calls Y calls Z, and look at the mess." Wrap it in a Tailwind-styled card so it doesn't feel parachuted in. Style with classDef to colour leakage edges red and the deep module dark. Sequence diagrams work well for "before: 6 round-trips; after: 1."
+当要点是 “X 调用 Y 调用 Z，看看这一团乱麻” 时，用 Mermaid 的 `flowchart` 或 `graph`。把它包在一个 Tailwind 样式的卡片里，这样它就不会显得像空降进来的。用 classDef 把泄露边染红、把深模块染深。序列图很适合 “之前：6 次往返；之后：1 次”。
 
 ```html
 <div class="rounded-lg border border-slate-200 bg-white p-4">
@@ -75,49 +75,49 @@ Use a Mermaid `flowchart` or `graph` when the point is "X calls Y calls Z, and l
 </div>
 ```
 
-### Hand-built boxes-and-arrows (when Mermaid's layout fights you)
+### 手工构建的方框与箭头（当 Mermaid 的布局跟你作对时）
 
-Modules as `<div>`s with borders and labels. Arrows as inline SVG `<line>` or `<path>` elements positioned absolutely over a relative container. Reach for this when you want the "after" diagram to feel like one thick-bordered deep module with greyed-out internals, since Mermaid won't render that with the right weight.
+模块用带边框和标签的 `<div>`。箭头用绝对定位在 relative 容器上的内联 SVG `<line>` 或 `<path>` 元素。当你想让 “之后” 图感觉像一个内部变灰的、粗边框的深模块时用这个，因为 Mermaid 渲染不出那种恰当的重量感。
 
-### Cross-section (good for layered shallowness)
+### 剖面图（适合分层的浅薄）
 
-Stack horizontal bands (`h-12 border-l-4`) to show layers a call passes through. Before: 6 thin layers each doing nothing. After: 1 thick band labelled with the consolidated responsibility.
+堆叠水平带（`h-12 border-l-4`）来展示一个调用穿过的层。之前：6 个各自什么都不做的薄层。之后：1 条标注了合并后职责的厚带。
 
-### Mass diagram (good for "interface as wide as implementation")
+### 体量图（适合 “接口和实现一样宽”）
 
-Two rectangles per module: one for interface surface area, one for implementation. Before: interface rectangle is nearly as tall as the implementation rectangle (shallow). After: interface rectangle is short, implementation rectangle is tall (deep).
+每个模块画两个矩形：一个表示接口表面积，一个表示实现。之前：接口矩形几乎和实现矩形一样高（浅）。之后：接口矩形矮，实现矩形高（深）。
 
-### Call-graph collapse
+### 调用图坍缩
 
-Before: a tree of function calls rendered as nested boxes. After: the same tree collapsed into one box, with the now-internal calls shown faded inside it.
+之前：一棵函数调用树，渲染成嵌套的方框。之后：同一棵树坍缩成一个方框，现在变成内部的调用淡淡地显示在里面。
 
-## Style guidance
+## 样式指导
 
-- Lean editorial, not corporate-dashboard. Generous whitespace. Serif optional for headings (`font-serif` works well with stone/slate).
-- Colour sparingly: one accent (emerald or indigo) plus red for leakage and amber for warnings.
-- Keep diagrams ~320px tall so before/after sits comfortably side by side without scrolling.
-- Use `text-xs uppercase tracking-wider` for module labels inside diagrams, so they read as schematic, not as UI.
-- The only scripts are the Tailwind CDN and the Mermaid ESM import. The report is otherwise static: no app code, no interactivity beyond Mermaid's own rendering.
+- 偏编辑感，而非公司仪表盘。留白大方。标题可选衬线体（`font-serif` 与 stone/slate 很搭）。
+- 克制用色：一个强调色（绿宝石或靛蓝），加上红色表示泄露、琥珀色表示警告。
+- 图保持在约 320px 高，这样前后图能舒服地并排、无需滚动。
+- 图中模块标签用 `text-xs uppercase tracking-wider`，让它们读起来是示意图，而不是 UI。
+- 唯一的脚本是 Tailwind CDN 和 Mermaid ESM import。报告除此之外是静态的：没有应用代码，除了 Mermaid 自己的渲染外没有交互。
 
-## Top recommendation section
+## 最高推荐章节
 
-One larger card. Candidate name, one sentence on why, anchor link to its card. That's it.
+一张大一些的卡片。候选名、一句为什么的话、指向它卡片的锚点链接。就这样。
 
-## Tone
+## 语气
 
-Plain English, concise, but the architectural nouns and verbs come straight from the `/codebase-design` skill. Concision is not an excuse to drift.
+大白话、简洁，但架构的名词和动词直接来自 `/codebase-design` skill。简洁不是术语漂移的借口。
 
-**Use exactly:** module, interface, implementation, depth, deep, shallow, seam, adapter, leverage, locality.
+**严格使用：** module、interface、implementation、depth、deep、shallow、seam、adapter、leverage、locality。
 
-**Never substitute:** component, service, unit (for module) · API, signature (for interface) · boundary (for seam) · layer, wrapper (for module, when you mean module).
+**绝不替换：** component、service、unit（代替 module）· API、signature（代替 interface）· boundary（代替 seam）· layer、wrapper（代替 module，当你指的就是 module 时）。
 
-**Phrasings that fit the style:**
+**符合风格的措辞：**
 
-- "Order intake module is shallow: interface nearly matches the implementation."
-- "Pricing leaks across the seam."
-- "Deepen: one interface, one place to test."
-- "Two adapters justify the seam: HTTP in prod, in-memory in tests."
+- “Order intake module is shallow: interface nearly matches the implementation.”
+- “Pricing leaks across the seam.”
+- “Deepen: one interface, one place to test.”
+- “Two adapters justify the seam: HTTP in prod, in-memory in tests.”
 
-**Wins bullets** name the gain in glossary terms: *"locality: bugs concentrate in one module"*, *"leverage: one interface, N call sites"*, *"interface shrinks; implementation absorbs the wrappers"*. Don't write *"easier to maintain"* or *"cleaner code"*, because those terms aren't in the glossary and don't earn their place.
+**收益要点**用术语表词汇说出收益：*“locality: bugs concentrate in one module”*、*“leverage: one interface, N call sites”*、*“interface shrinks; implementation absorbs the wrappers”*。不要写 *“easier to maintain”* 或 *“cleaner code”*，因为这些词不在术语表里，也挣不到自己的位置。
 
-No hedging, no throat-clearing, no "it's worth noting that…". If a sentence could be a bullet, make it a bullet. If a bullet could be cut, cut it. If a term isn't in the `/codebase-design` glossary, reach for one that is before inventing a new one.
+不要含糊，不要清嗓子，不要 “值得注意的是……”。一个句子如果能做成要点，就做成要点。一个要点如果能删，就删掉。如果一个术语不在 `/codebase-design` 的术语表里，先去找一个在里面的，再考虑发明新词。

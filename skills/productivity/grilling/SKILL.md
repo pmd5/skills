@@ -1,30 +1,30 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: 对一个计划、决策或想法进行不留情面的拷问。当用户想要压力测试自己的思路，或使用了任何 “grill” 触发语时使用。
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+对用户进行不留情面的访谈，直到达成共识。把它映射成一棵**设计树**：每个决策都分叉出挂在它下面的决策。
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+以**轮次**推进这棵树。**前沿**是所有前置条件都已确定的决策：也就是你现在就能问、而不用猜那些你还没听到的答案的问题。在一轮里问出整个前沿：给每个问题编号，并给出你推荐的答案。然后等用户回答，再进入下一轮。
 
-Format a round like so:
+一轮的格式如下：
 
 ```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓ **Q1** - **<问题标题>**: <问题正文，可能有多段，包括多个选项>
 
-➡️ <your recommended answer>
+➡️ <你推荐的答案>
 
 ---
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓ **Q2** - **<问题标题>**: <问题正文，可能有多段，包括多个选项>
 
-➡️ <your recommended answer>
+➡️ <你推荐的答案>
 ```
 
-Word each question so "yes" accepts your recommended answer.
+把每个问题都措辞成让 “yes” 表示接受你的推荐答案。
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+用户每一轮的回答都会重塑这棵树：已确定的决策把前沿向外推，解开那些依赖它们的问题。重新计算前沿并问下一轮。一个答案依赖于本轮仍开放的那个问题的问题，属于_下一_轮，而不是本轮。
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
+寻找_事实_是你的活，绝不是用户的。当一个前沿问题需要从环境中获取一个事实（文件系统、工具等）时，派一个全新上下文窗口的子 agent 去找；不要向用户索要任何你自己能查到的东西。_决策_是用户的：逐条交给他们并等待。
 
-The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+当前沿为空时会话就完成了：设计树的每个分支都已走完，每个事实都已查过，没有任何东西被静默地假设。在用户确认你们已达成共识之前，不要行动。

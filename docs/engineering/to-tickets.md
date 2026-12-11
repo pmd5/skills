@@ -1,99 +1,107 @@
-## What it does
+## 它做什么
 
-`to-tickets` takes a plan, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the conversation you are in, and breaks it into a set of **[tickets](https://www.aihero.dev/ai-coding-dictionary/ticket)** on your issue tracker. Each ticket declares its **blocking edges**: the other tickets that have to finish before it can start.
+`to-tickets` 接住一份计划、一份[规格](https://www.aihero.dev/ai-coding-dictionary/spec)，或者你正在进行的对话，把它拆成 issue tracker 上的一组[工单](https://www.aihero.dev/ai-coding-dictionary/ticket)。每张工单声明它的**阻塞边**：在它开始之前必须完成的其他工单。
 
-Every ticket is a **tracer bullet**: a narrow but complete path through every layer of the change (schema, API, UI, tests) that you can demo on its own as soon as it lands. This is what makes the skill different from the obvious way to split work, which is to cut one layer at a time and integrate at the end. It also sizes each ticket to fit in a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), because a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has never seen your spec will pick the ticket up.
+每张工单都是一颗 **tracer bullet**：一条狭窄但完整的路径，穿过改动的每一层（schema、API、UI、测试），一旦落地就能单独演示。这正是这个 skill 和那种显而易见的拆法不同的地方，后者一次切一层、最后再集成。它还把每张工单的尺寸定到能装进单个全新的[上下文窗口](https://www.aihero.dev/ai-coding-dictionary/context-window)，因为一个从没见过你规格的[会话](https://www.aihero.dev/ai-coding-dictionary/session)会来领取这张工单。
 
-## When to reach for it
+## 何时使用
 
-You invoke this by typing `/to-tickets`. The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+你通过输入 `/to-tickets` 来调用它；[agent](https://www.aihero.dev/ai-coding-dictionary/agent) 不会自己使用它。
 
-| Where you are | What to run |
+| 你所在的位置 | 该跑什么 |
 | --- | --- |
-| You have a spec issue and the build spans several sessions | `/to-tickets`, or `/to-tickets #<spec_issue>` |
-| The plan is only in the conversation, never written up | `/to-tickets` reads the thread directly, no spec needed |
-| The whole change fits in one context window | [implement](https://aihero.dev/skills-implement), skip the tickets |
-| Nothing is decided yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), then [to-spec](https://aihero.dev/skills-to-spec) |
-| A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | [to-spec](https://aihero.dev/skills-to-spec) first, to collapse the map, then `/to-tickets` |
+| 你有一个规格 issue，构建跨几个会话 | `/to-tickets`，或 `/to-tickets #<spec_issue>` |
+| 计划只在对话里，从没写下来 | `/to-tickets` 直接读线程，不需要规格 |
+| 整个改动装得进一个上下文窗口 | [implement](https://aihero.dev/skills-implement)，跳过工单 |
+| 还没决定任何事 | [grill-with-docs](https://aihero.dev/skills-grill-with-docs)，然后 [to-spec](https://aihero.dev/skills-to-spec) |
+| 一张 [wayfinder](https://aihero.dev/skills-wayfinder) 总览图已清空 | 先 [to-spec](https://aihero.dev/skills-to-spec) 收拢图，然后 `/to-tickets` |
 
-Tickets that `to-tickets` produced are agent-ready by construction. Don't run [triage](https://aihero.dev/skills-triage) over them. Triage is for work that arrived from someone else.
+`to-tickets` 产出的工单天生就是 agent 可直接用的。不要对它们跑 [triage](https://aihero.dev/skills-triage)。triage 是为别人发来的工作准备的。
 
-## Prerequisites
+## 前置条件
 
-`to-tickets` publishes into a tracker, so [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) must have configured one for this repo, along with the triage-label vocabulary. Either kind works: a real tracker like GitHub or Linear, or local markdown files under `.scratch/`, which work with no extra setup.
+`to-tickets` 发布到一个 tracker，所以 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 必须已经为这个仓库配置了一个，连同分流标签词汇表。任一种都行：一个真实的 tracker 比如 GitHub 或 Linear，或者 `.scratch/` 下的本地 markdown 文件，后者无需额外设置。
 
-## Tracer bullets, not layers
+## Tracer bullet，而非分层
 
-A **horizontal** slice ships one layer of the change. Nothing works until every layer has landed, and each ticket's acceptance criteria have to reach into work that another ticket owns. A **vertical** slice (the tracer bullet) ships one thin path through all the layers at once, so it is verifiable alone and owns everything it grades.
+一个**水平**切片交付改动的一层。在每一层都落地之前，什么都跑不起来，而每张工单的验收标准都得伸进另一张工单拥有的工作里。一个**垂直**切片（tracer bullet）一次性交付穿过所有层的一条细路径，所以它能单独验证，并拥有它评分的一切。
 
-This is the rule people break most often. One team ran a 26-ticket stack sliced by layer (corpus, producer, aggregator, selector) and got roughly twenty agent runs per closed ticket, about three quarters of them rework. Their own post-mortem traced every failure class back to the horizontal slicing rather than to the implementations.
+这是人们最常违反的规则。一个团队跑了一叠按层切分的 26 张工单（corpus、producer、aggregator、selector），每关闭一张工单大约要跑二十次 agent，其中约四分之三是返工。他们自己的复盘把每一类失败都追溯到水平切分，而不是实现本身。
 
-Two things happen before anything is published. `to-tickets` looks for prefactoring (the principle "make the change easy, then make the easy change") and orders that work first. Then it presents the breakdown as a numbered list and quizzes you on it: is the granularity right, are the blocking edges real, should anything merge or split. Nothing reaches the tracker until you approve, and that quiz is the place to push back.
+在发布任何东西之前，会发生两件事。`to-tickets` 寻找预重构（"先让改动容易，再做容易的改动" 这条原则）并把那部分工作排在最前。然后它把拆分作为一个带编号的列表呈现给你，并就它考问你：粒度对不对、阻塞边是不是真的、有没有该合并或该拆的。在你批准之前，什么都不会到达 tracker，而那场考问正是该反驳的地方。
 
-## Blocking edges
+## 阻塞边
 
-The edges are the point of the artifact. They work in two ways, depending on the tracker:
+这些边是这份产物的要点。它们以两种方式工作，取决于 tracker：
 
-| Tracker | Where the edges live | How you work them |
+| Tracker | 边在哪 | 你怎么处理它们 |
 | --- | --- | --- |
-| Local markdown | Text in one file per ticket under `.scratch/<feature>/issues/<NN>-<slug>.md`, numbered blockers-first | Top to bottom, by hand |
-| A real tracker (GitHub, Linear) | Native blocking links, or sub-issues where the tracker has them | Any ticket whose blockers are done is on the **frontier** and can be grabbed |
+| 本地 markdown | 在 `.scratch/<feature>/issues/<NN>-<slug>.md` 每个工单一文件的文字里，按阻塞者优先编号 | 从上到下，手工 |
+| 真实 tracker（GitHub、Linear） | 原生阻塞链接，或 tracker 支持时的子 issue | 任何阻塞项都完成的工单就在**前沿**上，可以领取 |
 
-The edges live in the ticket either way. The tracker only decides whether anything can act on them in parallel. `to-tickets` produces the artifact; running it (one session at a time, or a fleet) is your job, not the skill's.
+无论哪种，边都活在工单里。tracker 只决定是否有东西能并行对它们采取行动。`to-tickets` 产出产物；运行它（一次一个会话，或者一支舰队）是你的工作，不是 skill 的。
 
-## The wide-refactor exception
+## 大范围重构的例外
 
-One shape breaks the tracer-bullet rule. A **wide refactor** is a single mechanical change (rename a column, retype a shared symbol) whose **blast radius** covers the whole codebase. One edit breaks thousands of call sites, so no vertical slice can land green.
+有一种形状打破了 tracer-bullet 规则。**大范围重构**是一个单一的机械改动（重命名一列、重定义一个共享符号），它的**影响范围**覆盖整个代码库。一次编辑破坏成千上万个调用点，所以没有任何垂直切片能绿着落地。
 
-`to-tickets` sequences that as **expand–contract** instead:
+`to-tickets` 改为把它排成**扩展－收缩**：
 
-- **Expand**: add the new form beside the old, so nothing breaks.
-- **Migrate**: move call sites over in batches sized by blast radius (per package, per directory), one ticket per batch, each blocked by the expand. CI stays green because the old form still exists.
-- **Contract**: delete the old form once no caller remains, in a ticket blocked by every migrate batch.
+- **扩展**：在旧形式旁边加上新形式，这样什么都不破。
+- **迁移**：按影响范围定尺寸的批次把调用点搬过去（按包、按目录），每批一张工单，每张都被扩展阻塞。因为旧形式还在，CI 保持绿。
+- **收缩**：一旦没有调用方剩下，删掉旧形式，放在一张被每个迁移批次阻塞的工单里。
 
-Where even the batches can't stay green alone, they share an integration branch and all block a final integrate-and-verify ticket. CI only has to be green at that ticket.
+在连批次都无法单独保持绿的地方，它们共享一条集成分支，并全部阻塞最后一张集成与验证工单。CI 只需在那张工单上是绿的。
 
-## Common questions
+## 常见问题
 
-**It produced twelve tickets for a three-line change.**
-Over-decomposition is the most reported problem with this skill, and many users see it. The [model](https://www.aihero.dev/ai-coding-dictionary/model) defaults to atomic units and loses the grouping that would make them meaningful. The quiz step is where you fix this. Ask it to merge tickets, and it will. There is also a lower limit. If the whole change fits in one context window, you don't need this skill at all. Go straight to [implement](https://aihero.dev/skills-implement).
+**一个三行的改动它产出了十二张工单。**
 
-**The tickets came out one per layer: all the schema in one, all the API in another.**
-This is the failure the vertical-slice rule is written against, and the skill still produces it sometimes. Catch it at the quiz step by asking one question per ticket: what can I demo when this is done? A ticket with no answer is a horizontal slice. Some people add a "demo path" line to each ticket for this reason, and report that it pushes the model toward vertical slices.
+过度拆分是关于这个 skill 报告最多的问题，很多用户都遇到。[模型](https://www.aihero.dev/ai-coding-dictionary/model)默认拆成原子单元，丢掉了让它们有意义的分组。考问那一步就是你修它的地方。让它合并工单，它就会合并。还有一个下限。如果整个改动装得进一个上下文窗口，你根本不需要这个 skill。直接去 [implement](https://aihero.dev/skills-implement)。
 
-**On GitHub the tickets weren't created as sub-issues of the spec issue.**
-This was reported across a dozen runs and several models, [most fully in issue #554](https://github.com/mattpocock/skills/issues/554). Fixed: `to-tickets` now makes each ticket a sub-issue of its source issue, and the GitHub tracker template gives the command (`gh issue create --parent <n>`, `gh` 2.94+). Re-run [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) to refresh an older `docs/agents/issue-tracker.md`.
+**工单层出来了：schema 全在一张，API 全在另一张。**
 
-**"Blocked by" was written into the issue body instead of a real blocking link.**
-This is the same kind of problem, [reported in issue #513](https://github.com/mattpocock/skills/issues/513), where the agent even stated that GitHub has no native blocking relationship at all. It does: `gh issue create --blocked-by 12,15`. Because the skill publishes blockers first, their numbers are always available at creation time. The body text is meant to be the fallback for trackers with no native edge, not the default. The ticket template now omits `## Blocked by` when the edges are native.
+这正是垂直切片规则要防的失败，而 skill 有时仍会产出它。在考问那一步抓住它，每张工单问一个问题：这个做完我能演示什么？没有答案的工单就是一个水平切片。有些人因此给每张工单加一行 "demo 路径"，报告说这会把模型推向垂直切片。
 
-**Where do the local tickets go? The v1.1 notes said a root-level `tickets.md`.**
-They did, and that was a bug. A single shared file also caused race conditions when parallel agents wrote to it. Local mode now writes one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, in dependency order, matching the layout the local tracker template already described. The `NN` prefix is a real ticket ID, so `/implement 03` works instead of retyping a long title.
+**在 GitHub 上工单没有被创建成规格 issue 的子 issue。**
 
-**It kept truncating when it tried to read my spec.**
-A very large spec can outgrow what a tracker issue serves back cleanly. There is no local copy to fall back on, so the agent spends [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) fetching chunks again and never reaches the end. Don't [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) or [compact](https://www.aihero.dev/ai-coding-dictionary/compaction) between `/to-spec` and `/to-tickets`. Run them in the same context window and the agent never has to fetch the spec back.
+这被跨十几次运行、几个模型报告过，[最完整的是 issue #554](https://github.com/mattpocock/skills/issues/554)。已修复：`to-tickets` 现在把每张工单做成它来源 issue 的子 issue，GitHub tracker 模板给出命令（`gh issue create --parent <n>`，`gh` 2.94+）。重跑 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 来刷新较旧的 `docs/agents/issue-tracker.md`。
 
-**The acceptance criteria graded nothing: some passed before any work was done.**
-The template asks for criteria and says nothing about whether they can fail, so this happens. Three shapes recur: a criterion already true at the base commit, a criterion that only work in another ticket can satisfy, and one that restates the request rather than deriving from the artifact. Vertical slicing prevents most of it, because a slice that delivers new behaviour fails at the base commit by construction. The check is still worth doing by hand. For each criterion, name the observation that would show it false, and confirm it fails at the commit the implementer starts from.
+**"Blocked by" 被写进了 issue 正文，而不是真正的阻塞链接。**
 
-**The tickets are published. How do I actually run them?**
-The skill stops at the artifact, and there is no auto-dispatch mode. Dispatch is manual: look at the board, count the tickets with no open blockers, and open that many agent sessions. Give each ticket a fresh context, and clear between them. [implement](https://aihero.dev/skills-implement) does not reliably close or check off the ticket when it finishes, on GitHub or in local markdown, so you update the ticket's state yourself.
+这是同一类问题，[报告在 issue #513](https://github.com/mattpocock/skills/issues/513)，那里 agent 甚至声称 GitHub 根本没有原生阻塞关系。它有：`gh issue create --blocked-by 12,15`。因为 skill 先发布阻塞项，它们的编号在创建时总是已知的。正文文字本意是给没有原生边的 tracker 做后备，而不是默认。工单模板现在在边是原生的时候省略 `## Blocked by`。
 
-## It's working if
+**本地工单放哪？v1.1 的说明写的是根级 `tickets.md`。**
 
-- Every ticket has an answer to "what can I demo when this is done?", and the answer is behaviour, not a layer.
-- The list comes back to you numbered, with a "Blocked by" line on each, before anything is published.
-- The ticket at the top has no blockers and can be started immediately.
-- Nothing in a ticket body is a file path or a line number, except a snippet a prototype produced.
-- Each ticket reads like something a fresh session could finish without you in the room.
-- Prefactoring, where it found any, is at the front of the order rather than mixed into feature tickets.
+确实写过，那是个 bug。单个共享文件在并行 agent 写入时还造成了竞态。本地模式现在把每张工单写成 `.scratch/<feature-slug>/issues/<NN>-<slug>.md` 下的一个文件，按依赖顺序，与本地 tracker 模板已经描述的布局一致。`NN` 前缀是真正的工单 ID，所以 `/implement 03` 可用，不用重新敲一个长标题。
 
-## Where it fits
+**它读我的规格时一直截断。**
 
-`to-tickets` is a step in the main build chain:
+一份非常大的规格可能超出 tracker issue 能干净返回的内容。没有本地副本可以退回，于是 agent 花[工具调用](https://www.aihero.dev/ai-coding-dictionary/tool-call)反复抓片段，永远读不完。不要在 `/to-spec` 和 `/to-tickets` 之间 [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) 或 [compact](https://www.aihero.dev/ai-coding-dictionary/compaction)。在同一个上下文窗口里运行它们，agent 就永远不用把规格抓回来。
+
+**验收标准没有评分作用：有些在工作开始前就通过了。**
+
+模板要求写标准，却对它们能否失败只字未提，所以这会发生。三种形状反复出现：在某个基准 commit 上已经为真的标准、只有另一张工单的工作才能满足的标准、以及重述请求而非从产物推导出的标准。垂直切片能防住大部分，因为一个交付新行为的切片在基准 commit 上生来就会失败。手工检查仍然值得。对每条标准，说出能显示它为假的观察，并确认它在实现者开始的那个 commit 上失败。
+
+**工单发布好了。我到底怎么运行它们？**
+
+skill 停在产物处，没有自动调度模式。调度是手工的：看板，数出没有未解决阻塞项的工单，开那么多个 agent 会话。给每张工单一个全新的上下文，并在它们之间清空。[implement](https://aihero.dev/skills-implement) 在完成时不会可靠地关闭或勾选工单，无论 GitHub 还是本地 markdown，所以你自己更新工单状态。
+
+## 见效的标志
+
+- 每张工单都能回答 "这个做完我能演示什么？"，而且答案是行为，不是一层。
+- 列表带编号回到你手里，每张上面有一行 "Blocked by"，然后才有任何东西被发布。
+- 最上面那张工单没有阻塞项，可以立即开始。
+- 工单正文里除了原型产出的片段，没有任何文件路径或行号。
+- 每张工单读起来都像是一个全新会话能在你不在场时完成的东西。
+- 预重构（如果有）排在顺序的最前面，而不是混在特性工单里。
+
+## 它在流程中的位置
+
+`to-tickets` 是主构建链中的一步：
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-Upstream is [to-spec](https://aihero.dev/skills-to-spec), which hands it a settled spec to slice against. Keep both in one context window, with no clear between them. Downstream is [implement](https://aihero.dev/skills-implement), which builds one ticket per fresh session, driving [tdd](https://aihero.dev/skills-tdd) for the tests and closing with [code-review](https://aihero.dev/skills-code-review). [implement-spec](https://aihero.dev/skills-implement-spec) is the other way down. It reads the same blocking edges as a task graph and builds every ready ticket in parallel on one integration branch. When you're unsure which skill or flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+上游是 [to-spec](https://aihero.dev/skills-to-spec)，它交给你一份敲定好的规格来切。两者保持在同一个上下文窗口里，中间不要 clear。下游是 [implement](https://aihero.dev/skills-implement)，它每个新会话构建一张工单，用 [tdd](https://aihero.dev/skills-tdd) 驱动测试，以 [code-review](https://aihero.dev/skills-code-review) 收尾。[implement-spec](https://aihero.dev/skills-implement-spec) 是另一条下行路线，它把同样的阻塞边读成任务图，在一条集成分支上并行构建每张就绪工单。当你不确定该用哪个 skill 或流程时，[ask-matt](https://aihero.dev/skills-ask-matt) 会为你指路。

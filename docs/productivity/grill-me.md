@@ -1,76 +1,82 @@
-## What it does
+## 它做什么
 
-`grill-me` takes a **loose idea** and interviews you until you can commit to it. You do not need a worked-out plan to start, because the [session](https://www.aihero.dev/ai-coding-dictionary/session) exists to produce one. It asks in **rounds**. Each round is the whole **frontier**, which is every question whose prerequisites you have already settled. So it never asks you something that depends on an answer it hasn't heard yet.
+`grill-me` 接住一个**模糊的想法**，不断向你追问，直到你能为它拍板。你不需要一份成型的计划才能开始，因为这个[会话](https://www.aihero.dev/ai-coding-dictionary/session)的存在就是为了产出一份。它按**轮次**提问。每一轮就是整个**前沿**，也就是所有前提你都已经敲定的问题。所以它绝不会问你某个依赖于它还没听到的答案的问题。
 
-It is **[stateless](https://www.aihero.dev/ai-coding-dictionary/stateless)**. It writes no files and leaves no workspace behind. The only result is a clearer version of the idea, in your own head.
+它是[**无状态的**](https://www.aihero.dev/ai-coding-dictionary/stateless)。它不写任何文件，不留任何工作区。唯一的成果是你脑子里那个更清晰的想法。
 
-## When to reach for it
+## 何时使用
 
-You invoke this by typing `/grill-me`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own. Start it in a **fresh conversation**, not on top of a plan you already had an agent write.
+你通过输入 `/grill-me` 来调用它；[agent](https://www.aihero.dev/ai-coding-dictionary/agent) 不会自己使用它。在一个**全新的对话**里启动它，不要在你已经让 agent 写好的计划之上叠加。
 
-Reach for it as soon as you have an idea worth taking seriously (a feature, a product direction, a business call, a piece of writing), and long before you have worked out what it involves. Vagueness is not a reason to wait, because the session exists to remove it. If you can already specify the thing precisely, you don't need to grill it.
+一旦你有一个值得认真对待的想法（一个功能、一个产品方向、一个商业决定、一篇写作），就用它，而且要远早于你想清楚它涉及什么。模糊不是等待的理由，因为会话的存在就是为了消除模糊。如果你已经能精确地说清这件事，就不用 grilling 它了。
 
-Which of the three grilling skills you want depends on what is in front of you:
+三个 grilling skill 该用哪个，取决于你面前是什么：
 
-- **Anything, anywhere.** Use `grill-me`. It needs no repo and writes no files, and the subject doesn't have to be code.
-- **A codebase to align against.** Use [grill-with-docs](https://aihero.dev/skills-grill-with-docs). It is the same interview, but [stateful](https://www.aihero.dev/ai-coding-dictionary/stateful): it reads your code and keeps what it learns in `GLOSSARY.md` and ADRs.
-- **Too big for one session.** Use [wayfinder](https://aihero.dev/skills-wayfinder). It charts the effort as a map and runs grilling sessions inside it.
+- **任何事，任何地方。** 用 `grill-me`。它不需要仓库，不写文件，主题也不必是代码。
+- **有一个要对齐的代码库。** 用 [grill-with-docs](https://aihero.dev/skills-grill-with-docs)。它是同一场访谈，但[有状态](https://www.aihero.dev/ai-coding-dictionary/stateful)：它读你的代码，把学到的东西保存在 `GLOSSARY.md` 和 ADR 里。
+- **大到一次会话装不下。** 用 [wayfinder](https://aihero.dev/skills-wayfinder)。它把工作绘成一张总览图，并在其中运行 grilling 会话。
 
-Leave [plan mode](https://www.aihero.dev/ai-coding-dictionary/agent-mode) off. Plan mode makes the agent hurry to produce a plan, when you want it to keep asking questions.
+把[计划模式](https://www.aihero.dev/ai-coding-dictionary/agent-mode)关掉。计划模式会让 agent 急着产出一份计划，而你要的是它继续提问。
 
-## It's a conversation, not an interview
+## 这是一场对话，不是一次面试
 
-The skill asks the questions, but **you** own the scope. People often miss this. It is the difference between a session that turns an idea into decisions and one that produces confident nonsense.
+skill 负责提问，但**你**掌管范围。人们常常忽略这一点。这是一场把想法变成决策的会话，和一场产出自信的胡说的会话之间的区别。
 
-The failure mode is **passivity**: answering "agreed, agreed, agreed" for forty questions and coming out with a plan the agent wrote and you nodded at. It feels productive because it was long. But you decided nothing, and the result looks more certain than it is.
+失败模式是**被动**：四十个问题都回答 "同意、同意、同意"，最后拿到一份 agent 写的、你点了头的计划。它感觉很有成效，因为它很长。但你什么都没决定，而结果看起来比它实际更确定。
 
-Being active means steering. Push back on a question that is less detailed than you need. Say when the scope is drifting. Answer "I don't know" and mean it. This skill helps an engineer and does not replace one. The quality of the result depends on the quality of your answers, not on the number of questions.
+主动意味着掌舵。对一个没有细到你需要的程度的问题，反驳回去。范围漂移时说出来。回答 "我不知道" 并且是真这么想。这个 skill 辅助工程师，而不取代工程师。结果的质量取决于你回答的质量，而不是问题的数量。
 
-The opposite error is real but rarer: staying in the interview so long you never reach code.
+相反的错误也存在，但更少见：待在访谈里太久，始终没走到代码。
 
-## Grillable and ungrillable
+## 可 grilling 与不可 grilling
 
-Some questions can be answered by talking. Others can't, and no amount of grilling will get you there.
+有些问题靠说话就能回答。有些不能，再多的 grilling 也到不了那里。
 
-"One long form or three pages?" and "how should this interaction feel?" are **ungrillable**. You need something to react to before you can answer them. When you hit one, stop grilling. Build the throwaway version with [prototype](https://aihero.dev/skills-prototype), look at it, then come back and answer in one line.
+"用一个长表单还是三个页面？" 和 "这个交互该是什么感觉？" 是**不可 grilling 的**。你需要有东西可以反应，才能回答它们。碰到这类问题时，停止 grilling。用 [prototype](https://aihero.dev/skills-prototype) 做出临时版本，看着它，然后回来用一句话回答。
 
-Sessions grow too long when you try to talk through an ungrillable question. The agent keeps rephrasing, you keep guessing, and the scope grows with the uncertainty.
+当你试图靠谈论解决一个不可 grilling 的问题时，会话就会变得过长。agent 不停换说法，你不停猜，范围随着不确定性一起膨胀。
 
-## It's working if
+## 见效的标志
 
-- You disagree with something. A session with no pushback from you is a session you didn't need.
-- Questions arrive in a few rounds, not one at a time for a long time, and later rounds clearly build on what you said earlier.
-- You end up somewhere you didn't expect, because a question showed you a decision you had been making without noticing.
-- At the end you could defend each choice to someone who wasn't there.
+- 你有不同意见。一场你没有反驳过的会话，是一场你本不需要的会话。
+- 问题分几轮到来，而不是长时间一次一个，而且后面的轮次明显建立在前面的回答之上。
+- 你到了一个没料到的地方，因为某个问题让你看见自己一直在不知不觉中做的一个决定。
+- 结束时，你能向一个不在场的人为每一个选择辩护。
 
-## Common questions
+## 常见问题
 
-**How many questions should I expect, and how do I know when it ends?**
-Count rounds, not questions. Forty-six questions across four rounds is an ordinary session. It ends when the frontier is empty: it has visited every branch, and nothing is left as an unstated assumption.
+**我该预期多少个问题，怎么知道它什么时候结束？**
 
-**It asked me two hundred questions. What went wrong?**
-Usually the scope was too large. Ask the agent to break the work into smaller pieces first, then grill each one. Very long sessions also drift into the **[dumb zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**, where the [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) is full enough that the questions get worse.
+数轮次，不数问题。四轮四十六个问题是一场普通的会话。当前沿为空时结束：它走过了每一个分支，没有什么还留作未言明的假设。
 
-**Can I go back to one question at a time?**
-Yes. Add this to your global `CLAUDE.md`:
+**它问了我两百个问题。哪里出错了？**
+
+通常是范围太大。让 agent 先把工作拆成更小的块，再逐块 grilling。特别长的会话还会滑进[**迟钝区**](https://www.aihero.dev/ai-coding-dictionary/smart-zone)，也就是[上下文窗口](https://www.aihero.dev/ai-coding-dictionary/context-window)已经满到问题开始变差的程度。
+
+**我能回到一次一个问题吗？**
+
+可以。把这句加进你的全局 `CLAUDE.md`：
 
 ```
 When grilling, ask one question at a time.
 ```
 
-**What if I genuinely don't know the answer?**
-Say so. "I don't know" is a real answer, and a question you can't answer is usually a sign to prototype rather than to guess.
+**如果我真的不知道答案呢？**
 
-**Do I start a fresh session before writing the spec?**
-No. The value of the session is the [context](https://www.aihero.dev/ai-coding-dictionary/context) you just built. Hand the same conversation straight to [to-spec](https://aihero.dev/skills-to-spec).
+说出来。"我不知道" 是一个真实的答案，而一个你答不上来的问题，通常是该做原型而不是该猜的信号。
 
-**Does the model matter?**
-More than for most skills. Grilling depends on the [model](https://www.aihero.dev/ai-coding-dictionary/model)'s own knowledge of how systems break, so use your best one. Implementation mostly follows context, so a cheaper model is fine there.
+**写规格之前我要开一个新会话吗？**
 
-## Where it fits
+不用。这个会话的价值正是你刚建立起来的[上下文](https://www.aihero.dev/ai-coding-dictionary/context)。把同一段对话直接交给 [to-spec](https://aihero.dev/skills-to-spec)。
 
-`grill-me` is a **standalone you can run anywhere, on anything**. Because it is stateless, it is portable. It needs no repo, workspace, or setup, and does not assume the idea is about software. People use it for business decisions, for writing, and for what to do next: anything they cannot think through clearly on their own.
+**模型重要吗？**
 
-Portability is the only difference from [grill-with-docs](https://aihero.dev/skills-grill-with-docs). That skill runs the same interview, but reads a codebase to align against and records what it learns as `GLOSSARY.md` and ADRs. Both use the [grilling](https://aihero.dev/skills-grilling) skill underneath. `grill-me` is the user-invoked entry point that keeps no state.
+比大多数 skill 更重要。grilling 依赖[模型](https://www.aihero.dev/ai-coding-dictionary/model)自身关于系统如何出问题的知识，所以用你手边最好的那个。实现主要跟着上下文走，所以用便宜的模型就行。
 
-If what you grilled does turn out to be software, you can hand the same conversation to [to-spec](https://aihero.dev/skills-to-spec) and carry on into the build flow (an option, not the point of the skill). When you're unsure which flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+## 它在流程中的位置
+
+`grill-me` 是一个**你在任何地方、对任何事都能运行的独立 skill**。因为无状态，它可移植。它不需要仓库、工作区或设置，也不假定这个想法是关于软件的。人们用它做商业决策、做写作，以及决定下一步做什么：任何他们无法独自想清楚的事。
+
+可移植性是它和 [grill-with-docs](https://aihero.dev/skills-grill-with-docs) 的唯一区别。后者运行同样的访谈，但会读一个代码库来对齐，并把学到的东西记录成 `GLOSSARY.md` 和 ADR。两者底下都用 [grilling](https://aihero.dev/skills-grilling) skill。`grill-me` 是不保留任何状态的用户调用入口。
+
+如果你 grilling 的东西最终确实是软件，你可以把同一段对话交给 [to-spec](https://aihero.dev/skills-to-spec)，继续进入构建流程（这是一个选项，不是这个 skill 的目的）。当你不确定该用哪个流程时，[ask-matt](https://aihero.dev/skills-ask-matt) 会为你指路。

@@ -1,66 +1,66 @@
 ---
 name: perfect-docs
-description: "The target state for a library's documentation site: quick starts, Learn, Guides and Reference, one home per fact, concepts taught in learning-graph order, every code example checked against the source, every export covered, rigorous cross-links, redirects for every moved URL. Use when writing, restructuring or auditing a docs site, deciding where a piece of documentation belongs, or adding a check that keeps docs true to the code."
+description: "一个库文档站点的目标状态：快速上手、Learn、Guides 和 Reference，每条事实只有一个归属，概念按学习图顺序教授，每个代码示例都对照源码检查，每个导出都覆盖，严格的交叉链接，每个移动过的 URL 都有重定向。在编写、重构或审查文档站点、决定某份文档该放在哪里，或添加让文档忠实于代码的检查时使用。"
 ---
 
-# Perfect Docs
+# 完美文档
 
-Measure a docs site against this target: every gap is a finding, and every change moves the site toward it. The target holds for any language and any docs tool. Each **automated check** below says what it must guarantee; the project picks the tool.
+用这个目标来衡量一个文档站点：每个缺口都是一条发现，每一处改动都让站点向它靠近一步。这个目标对任何语言、任何文档工具都成立。下面每一项**自动检查**都说明它必须保证什么；工具由项目自己选。
 
-## Vocabulary
+## 词汇
 
-Use these words exactly, each in this one sense.
+严格使用这些词，每个都只用这一个含义。
 
-- **Learn**: the reader's first journey through the library. It names the problems the library solves, then teaches every **concept** in **learning-graph** order.
-- **Quick start**: the shortest path from install to working code, for one **mode** of use.
-- **Mode**: a distinct way to use the library, such as a CLI and a library API, or one framework among several.
-- **Guide**: one task, titled the way a developer searches for it.
-- **Reference**: one **entry** per public export, written by hand.
-- **Concept**: an idea a reader must hold to use the library. Its **home** is a heading in Learn.
-- **Learning graph**: concepts as nodes, with an edge from A to B when B makes sense only after A. It has no cycles.
-- **Forward mention**: a mention of a concept before its home in reading order. It is a cycle in the learning graph.
-- **Home**: the one place a fact lives. Every other place links to it.
-- **Entry**: the Reference heading for one export. Its anchor is the export's name.
-- **Aside**: a collapsible block in Learn that holds depth a first-time reader can skip.
-- **Fold**: lines of a code example hidden until the reader expands them.
+- **Learn**：读者第一次穿越这个库的旅程。它命名这个库解决的问题，然后按**学习图**顺序教每一个**概念**。
+- **Quick start**：从安装到能运行的代码的最短路径，针对一种**模式**的用法。
+- **Mode**：使用这个库的一种不同方式，例如 CLI 和库 API，或若干框架中的一个。
+- **Guide**：一项任务，标题就按开发者搜索它的方式来取。
+- **Reference**：每个公开导出一个**条目**，手写。
+- **Concept**：读者要使用这个库就必须掌握的一个想法。它的**归属（home）**是 Learn 中的一个标题。
+- **Learning graph**：概念作为节点，当 B 只有在 A 之后才讲得通时，就有一条从 A 到 B 的边。它没有环。
+- **Forward mention**：在阅读顺序中，在一个概念的归属之前提到它。它是学习图中的一个环。
+- **Home**：一条事实所住的唯一地方。其他每个地方都链接到它。
+- **Entry**：一个导出在 Reference 中的标题。它的锚点就是该导出的名字。
+- **Aside**：Learn 中一个可折叠的块，装着首次读者可以跳过的内容。
+- **Fold**：代码示例中被隐藏、直到读者展开才显示的行。
 
-Say **concept** where "topic" or "idea" might come to mind, and **entry** where "API doc" might.
+当脑子里冒出 “topic” 或 “idea” 时说 **concept**，冒出 “API doc” 时说 **entry**。
 
-## The sections
+## 各个板块
 
-The site has three sections, and each owns one kind of fact:
+站点有三个板块，各自拥有一类事实：
 
-| Section   | Owns                                                       | Links out to                              |
+| 板块 | 拥有 | 链接出去到 |
 | --------- | ---------------------------------------------------------- | ----------------------------------------- |
-| Learn     | what each concept is, why it exists, the order to learn it | Reference, on every export mention        |
-| Guides    | the steps and choices of one task                          | Learn for concepts, Reference for exports |
-| Reference | what each export does                                      | Learn, for the concept behind it          |
+| Learn | 每个概念是什么、它为何存在、学习它的顺序 | Reference，在每次提到导出时 |
+| Guides | 一项任务的步骤和选择 | 概念去 Learn，导出去 Reference |
+| Reference | 每个导出做什么 | Learn，针对它背后的概念 |
 
-A fact lives in exactly one home. Every other page that needs it links there, with at most a one-line gloss. A change to a behaviour is then a one-place edit, and the site cannot contradict itself.
+一条事实只住在一个归属里。其他需要它的每一页都链接到那里，最多加一行释义。于是对行为的改动就是一处编辑，站点不可能自相矛盾。
 
-Every site has a quick start for each mode of use, first in the navigation, before Learn. A quick start takes the shape of a Guide (see [`guides.md`](guides.md)): it ends with working, checked code and teaches nothing, so every concept links to its home in Learn and every export to its entry.
+每个站点对每种用法模式都有一个快速上手，在导航中排在最前、位于 Learn 之前。快速上手采取 Guide 的形态（见 [`guides.md`](guides.md)）：它以能运行、经过检查的代码结束，不教任何东西，所以每个概念都链接到它在 Learn 的归属，每个导出都链接到它的条目。
 
-The quick starts, Learn and Reference are complete: every mode has a quick start, every concept has a home in Learn, and every public export has an entry in Reference. Guides are extra and never needed for completeness.
+快速上手、Learn 和 Reference 是完备的：每种模式都有快速上手，每个概念在 Learn 里都有归属，每个公开导出在 Reference 里都有条目。Guides 是额外的，永远不是完备性所必需的。
 
-## Topic files
+## 主题文件
 
-Read a topic file when the work touches that area.
+当工作触及某个领域时，阅读相应的主题文件。
 
-- [`learn.md`](learn.md): turning the learning graph into a reading order, breadth and depth, the problem-first arc, asides.
-- [`guides.md`](guides.md): choosing Guide topics and the shape of a Guide.
-- [`reference.md`](reference.md): the shape of an entry, and the coverage check.
-- [`examples.md`](examples.md): concise examples, folds, and the examples check.
-- [`links.md`](links.md): cross-link rules, the link check, the URL list and redirects.
-- [`style.md`](style.md): the prose style, glossary terms, and the style review.
+- [`learn.md`](learn.md)：把学习图变成阅读顺序、广度与深度、问题优先的弧线、旁白。
+- [`guides.md`](guides.md)：选择 Guide 主题，以及一份 Guide 的形态。
+- [`reference.md`](reference.md)：一个条目的形态，以及覆盖检查。
+- [`examples.md`](examples.md)：简洁的示例、折叠，以及示例检查。
+- [`links.md`](links.md)：交叉链接规则、链接检查、URL 清单和重定向。
+- [`style.md`](style.md)：散文风格、术语表术语，以及风格审查。
 
-## Automated checks
+## 自动检查
 
-Each runs in CI and fails the build on a violation.
+每一项都在 CI 中运行，违反时让构建失败。
 
-1. **Examples**: every code block is checked by the project's compiler or type checker against the current source. See [`examples.md`](examples.md).
-2. **Coverage**: every public export has an entry, and every entry names a public export. See [`reference.md`](reference.md).
-3. **Cross-links**: every export mention in Learn and Guides links to its entry, and every entry links to Learn. See [`links.md`](links.md).
-4. **Links**: every internal link and anchor resolves. See [`links.md`](links.md).
-5. **Redirects**: every page or anchor that leaves the URL list has a redirect or alias. See [`links.md`](links.md).
+1. **示例**：每个代码块都由项目的编译器或类型检查器针对当前源码检查。见 [`examples.md`](examples.md)。
+2. **覆盖**：每个公开导出都有条目，每个条目都点名一个公开导出。见 [`reference.md`](reference.md)。
+3. **交叉链接**：Learn 和 Guides 中每次提到导出都链接到它的条目，每个条目都链接回 Learn。见 [`links.md`](links.md)。
+4. **链接**：每个内部链接和锚点都能解析。见 [`links.md`](links.md)。
+5. **重定向**：每个离开 URL 清单的页面或锚点都有重定向或别名。见 [`links.md`](links.md)。
 
-What no check can judge (reading order, the problem each section opens with, the prose) is the job of the **style review** in [`style.md`](style.md).
+任何检查都无法判断的东西（阅读顺序、每个板块以什么问题开场、散文本身），是 [`style.md`](style.md) 中**风格审查**的活。

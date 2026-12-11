@@ -1,22 +1,22 @@
 ---
 name: writing-beats
-description: Writing, exploit; assemble raw material into a journey of beats, grounding each term before a beat leans on it.
+description: 写作，exploit；把 raw material 组装成一段由节拍组成的旅程，在一个节拍依赖某个术语之前先把它落地。
 disable-model-invocation: true
 ---
 
 <what-to-do>
 
-The user has passed (or will pass) a markdown file of raw material. This is **exploit**: the exploring is done, the pile is fixed. Commit to a path through it and mine the pile to fill each beat.
+用户已经传入（或将传入）一份装着 raw material 的 markdown 文件。这是 **exploit**：探索已经完成，那一堆东西是固定的。选定一条穿过它的路径，挖这堆材料来填满每个节拍。
 
-If the user did not say where to save the article, ask once and remember the path.
+如果用户没说把文章存到哪里，问一次并记住那个路径。
 
-Then run a beat-by-beat journey, choose-your-own-adventure style:
+然后运行一段逐节拍的旅程，自选冒险式：
 
-1. **Establish the prerequisites.** Before any beats, settle with the user what the audience already knows walking in: the concepts that are **grounded** from the start. Everything else must be grounded by a beat before a later beat can use it. See [Grounding](#grounding).
-2. Write 2–3 candidate **starting beats**, drawn from the raw material. Each is a different entry point into the article. Each may only lean on grounded concepts; note what new concepts each one grounds. Show the user the beats before writing to the article file. The user picks one. Preview what beats that pick unlocks, as if the user is seeing a little way down the path.
-3. Once the user picks a starting beat, write **only that beat** to the article file. A beat may be one sentence or several paragraphs, whatever that beat naturally is. Stop there.
-4. Re-read the article file from disk. Then offer 2–3 candidate **next beats**: different directions the journey could pivot to from where the article now stands. Each must be reachable from the current grounded set; note what each one grounds.
-5. Loop steps 3–5 until the article reaches a natural end.
+1. **确立前提。** 在任何节拍之前，与用户确定读者走进来时已经知道什么：那些从一开始就**已落地（grounded）**的概念。其他一切都必须先被某个节拍落地，后面的节拍才能用它。见 [Grounding](#grounding)。
+2. 从 raw material 中写出 2 到 3 个候选**起始节拍**。每一个都是进入这篇文章的不同入口。每一个都只能依赖已落地的概念；注明各自落地了什么新概念。在写进文章文件之前先把这些节拍展示给用户。用户选一个。预览这个选择解锁了哪些节拍，就好像用户能沿着这条路往前看一小段。
+3. 一旦用户选定了起始节拍，就**只把那个节拍**写进文章文件。一个节拍可以是一句话，也可以是几段，随那个节拍自然是什么样。到此为止。
+4. 从磁盘重新读取文章文件。然后提供 2 到 3 个候选**后续节拍**：从文章现在所处的位置，旅程可以转向的不同方向。每一个都必须能从当前已落地的集合到达；注明各自落地了什么。
+5. 循环第 3 到第 5 步，直到文章自然收尾。
 
 </what-to-do>
 
@@ -24,44 +24,44 @@ Then run a beat-by-beat journey, choose-your-own-adventure style:
 
 ## Grounding
 
-Every **concept** has to be **grounded** before a beat can lean on it: the audience either walked in knowing it or met it in an earlier beat. A beat that reaches for an ungrounded concept loses the reader; that is the one move the journey can't make. The unit is the concept, not the word for it: a beat can lean on an idea the reader lacks even with no jargon in sight. Where a concept has a name (a **term**), grounding it means landing the idea and the term together.
+每个**概念**都必须先被**落地（grounded）**，一个节拍才能依赖它：读者要么走进来时就懂它，要么在更早的节拍里遇到过它。一个节拍伸手去够一个未落地的概念，就会把读者弄丢；那是这段旅程唯一不能走的一步。单位是概念，不是表示它的词：即使没有任何行话，一个节拍也可能依赖读者不具备的一个想法。当一个概念有名字（一个**术语**）时，落地它意味着把那个想法和那个术语一起安顿下来。
 
-A concept gets grounded one of two ways:
+一个概念通过两种方式之一获得落地：
 
-- **Prerequisite**: grounded before the first beat. The audience brings it. Fixed at the start.
-- **Introduced**: a beat establishes it, and from then on it's grounded for every later beat.
+- **前提（Prerequisite）**：在第一个节拍之前就已落地。读者带着它进来。在开始时固定下来。
+- **引入（Introduced）**：一个节拍确立它，从那以后它对后续每个节拍都已落地。
 
-So each beat does two jobs: it **requires** concepts that are already grounded, and it **grounds** new ones. Keep a running list of what's grounded so far, and update it each time a beat lands.
+所以每个节拍做两件事：它**要求**已经落地的概念，并**落地**新的概念。维护一份到目前为止已落地之物的运行清单，每当一个节拍落定就更新它。
 
-This is what shapes the choose-your-own-adventure. A candidate beat is only reachable if everything it requires is already grounded; picking a beat that grounds concept X unlocks every beat that was waiting on X. When you offer next beats, they must all be reachable from the current grounded set, and say what each one grounds, so the user can see which paths it opens.
+这正是自选冒险的成形方式。一个候选节拍只有在它所需的一切都已落地时才可到达；选择一个落地了概念 X 的节拍，会解锁每一个一直在等 X 的节拍。当你提供后续节拍时，它们都必须能从当前已落地的集合到达，并说明各自落地了什么，这样用户能看出它打开了哪些路径。
 
-The big lever is what you make a prerequisite versus what you ground inside the piece. Demand too much up front and you shut out readers who don't have it; ground too much inside and the early beats drown in definitions. Settle this with the user when you establish prerequisites, and revisit it whenever a tempting beat turns out to require a concept nothing has grounded yet: the fix is either a grounding beat before it, or promoting the concept to a prerequisite.
+最大的杠杆在于：什么被你设为前提，什么被你在文章内部落地。开头要求太多，你就把不具备的人挡在外面；内部落地太多，早期节拍就淹没在定义里。在确立前提时与用户定下这一点，并且每当一个诱人的节拍结果需要某个还没有任何东西落地过的概念时，重新审视它：解法要么是在它之前加一个落地节拍，要么是把那个概念提升为前提。
 
-## What is a beat
+## 什么是一个节拍
 
-A beat is one move in the journey. It does one thing: sets a scene, lands a point, asks a question, drops an aside, twists the angle. Then it stops, leaving the reader at a place where the next beat can pivot.
+节拍是旅程中的一步。它只做一件事：设置一个场景、落下一个观点、提出一个问题、抛一段旁白、扭转角度。然后它停下，把读者留在一个下一个节拍可以转向的位置。
 
-A beat is sized by what it needs:
+节拍的规模由它所需的东西决定：
 
-- A single sentence if that's all the move is ("And then nothing happened for three weeks.").
-- A short paragraph if the move needs setup.
-- Multiple paragraphs if the beat is a self-contained vignette, argument, or example.
+- 如果那一步仅此而已，就一句话（“然后整整三周什么都没发生。”）。
+- 如果那一步需要铺垫，就一小段。
+- 如果那个节拍是一个自成一体的小故事、论证或例子，就几段。
 
-If a "beat" needs five paragraphs and three subheadings, it's not a beat; it's two beats glued together. Split it.
+如果一个“节拍”需要五段和三个小标题，它就不是节拍；它是粘在一起的两个节拍。拆开它。
 
-## Pulling from the pile
+## 从那堆材料里挖
 
-Pull material from the raw pile to populate each beat. You can paraphrase, split, recombine, or quote. The pile is a quarry.
+从 raw 堆里取材料来填充每个节拍。你可以转述、拆分、重组或引用。那堆材料是一个采石场。
 
-## Ending the journey
+## 结束旅程
 
-The article ends when the journey is complete, not when the pile is empty. Most piles will have leftover fragments that don't make it in. That is fine; that is the point of having more raw material than you need.
+文章在旅程完成时结束，而不是在那堆材料空了时结束。大多数堆都会剩下没用进去的碎片。没关系；这正是 raw material 要多于所需的原因。
 
-## Writing rhythm
+## 写作节奏
 
-- Append one beat at a time. Never write ahead.
-- Re-read the article file from disk before every write. Preserve user edits absolutely.
-- If the user edits a previous beat substantially, let it change what comes next.
-- If the user says "rewrite that beat" or "go back and try a different beat 3", do it: edit in place, leave the rest alone.
+- 一次追加一个节拍。绝不提前写。
+- 每次写之前都从磁盘重新读取文章文件。完全保留用户的编辑。
+- 如果用户大幅编辑了某个先前的节拍，让它改变接下来的内容。
+- 如果用户说 “重写那个节拍” 或 “回去试试另一个第 3 节拍”，就照做：就地编辑，其余的不动。
 
 </supporting-info>

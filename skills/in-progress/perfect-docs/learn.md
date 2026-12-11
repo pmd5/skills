@@ -1,35 +1,35 @@
 # Learn
 
-Learn turns a graph into a line. The learning graph has every concept as a node, with an edge from A to B when B makes sense only after A. The hard work is choosing which concepts come first and which sit together in one section.
+Learn 把一张图变成一条线。学习图把每个概念作为节点，当 B 只有在 A 之后才讲得通时，就有一条从 A 到 B 的边。难的工作是决定哪些概念先来、哪些坐在一个章节里。
 
-## Map the learning graph
+## 绘制学习图
 
-Before writing or restructuring Learn, sketch the learning graph in your working notes: every concept, and the concepts each one needs first. The graph is a thinking tool. It stays in your notes and is never committed or checked.
+在编写或重构 Learn 之前，在你的工作笔记里草绘学习图：每个概念，以及每个概念首先需要哪些概念。这张图是一个思考工具。它留在你的笔记里，绝不会被提交或检查。
 
-The graph has no cycles. A **forward mention** is a cycle: it relies on a concept the reader meets later. Order the sections so each concept's home comes before its first use. Where a forward mention survives every ordering, keep it to a name and a link, and count it as a cost to remove later.
+这张图没有环。一个**前向提及（forward mention）**就是一个环：它依赖读者稍后才会遇到的一个概念。给章节排序，让每个概念的归属都在它第一次被使用之前。当前向提及在任何排序下都无法消除时，就只保留一个名字和一个链接，并把它算作以后要移除的一项成本。
 
-## Order the sections
+## 给章节排序
 
-- **Group related concepts.** Concepts that share a problem or are used together share a section.
-- **Go broad first.** Early sections give the reader a sense of the whole: several concepts at a shallow depth.
-- **Go deep later.** Later sections return to a concept for its detail.
-- **Go deep early on an unlocking concept.** When one concept unlocks most of the rest, teach it in depth early.
+- **把相关概念分组。** 共享同一个问题或一起被使用的概念共享一个章节。
+- **先广。** 早期章节给读者整体的感觉：几个概念，浅浅地讲。
+- **后深。** 后面的章节回到某个概念，讲它的细节。
+- **对解锁性概念早早深入。** 当一个概念解锁了其余大部分概念时，早早深入地教它。
 
-The first section names the problems the library solves and why the reader needs it. It is the only place in the docs that sells.
+第一个章节命名这个库解决的问题，以及读者为何需要它。这是文档中唯一一个做推销的地方。
 
-## The problem-first arc
+## 问题优先的弧线
 
-Every section runs this arc. It is an arc, not a template: the headings are free, and a broad section can run it once for a group of concepts.
+每个章节都走这条弧线。它是一条弧线，不是一个模板：标题可以自由，一个内容广的章节可以对一组概念走一次。
 
-1. **The problem.** Something the reader tries to do, in their words. Show it with code that hurts without the concept. A problem can also be conceptual, or a **gap**: something the reader expects the platform or another tool to fill. Name the gap.
-2. **The concept.** Introduce it as the solution, by its glossary term. Link to the concepts it builds on.
-3. **The concept working.** A concise example that solves the problem. See [`examples.md`](examples.md).
-4. **What it unlocks.** A line that points to the sections that build on it.
+1. **问题。** 读者试图做的某件事，用他们的话说。用没有这个概念就会痛的代码来展示它。问题也可以是概念性的，或者是一个**缺口**：读者期待平台或另一个工具来填的东西。把缺口命名出来。
+2. **概念。** 作为解决方案引入它，用它的术语表术语。链接到它所依赖的概念。
+3. **概念在运作。** 一个简洁的、解决了那个问题的例子。见 [`examples.md`](examples.md)。
+4. **它解锁了什么。** 一行，指向那些建立在它之上的章节。
 
-## Asides
+## 旁白
 
-Depth a first-time reader can skip goes in an **aside**: a collapsible block, closed by default. Leaves of the learning graph and edge cases are typical asides. A returning reader opens it; a first-time reader keeps their place in the line.
+首次读者可以跳过的深度内容放进**旁白（aside）**：一个默认关闭的可折叠块。学习图的叶子和边界情况是典型的旁白。回访的读者会展开它；首次读者保持在阅读线上的位置。
 
-## Homes
+## 归属
 
-Each concept's home is a heading in Learn. A concept does not need its own page or chapter, but its heading has a stable anchor, because Reference, Guides and the rest of Learn link to it.
+每个概念的归属是 Learn 中的一个标题。一个概念不需要自己的页面或章节，但它的标题有一个稳定的锚点，因为 Reference、Guides 和 Learn 的其他部分都链接到它。

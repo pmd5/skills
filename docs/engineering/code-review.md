@@ -1,101 +1,101 @@
-## What it does
+## 它做什么
 
-`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. Each axis runs in its own [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) so neither sees the other's reasoning.
+`code-review` 沿两条轴审查你的工作树与一个你指定的固定点（一个 commit、一个分支、一个 tag、`main`、`HEAD~5`）之间的差异。**Standards** 问代码是否遵循本仓库写代码的方式。**Spec** 问代码是否做了最初那个 issue 或[规格](https://www.aihero.dev/ai-coding-dictionary/spec)要求的事。每条轴在各自的[子 agent](https://www.aihero.dev/ai-coding-dictionary/subagent)里运行，这样两者都看不到对方的推理。
 
-The skill never merges or re-ranks the two axes. The report ends with a worst issue *per axis* and declines to name a single winner across them. A change can pass one axis and fail the other. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that does exactly what the [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) asked but breaks the repo's conventions does the reverse. A blended verdict lets the passing axis hide the failing one.
+这个 skill 从不合并两条轴，也不给它们重新排序。报告以每条轴各一个最严重问题结尾，拒绝在两者之间选出唯一赢家。一个改动可以通过一条轴而通不过另一条。遵循了每条约定却实现了错误东西的代码，通过 Standards、通不过 Spec。恰好做了[工单](https://www.aihero.dev/ai-coding-dictionary/ticket)要求的事却破坏了仓库约定的代码，情况相反。一份混合的结论会让通过的那条轴掩盖失败的那条。
 
-## When to reach for it
+## 何时使用
 
-Type `/code-review`, or the agent reaches for it automatically when you ask to review a branch, a PR, work in progress, or anything "since X".
+输入 `/code-review`，或者当你要求审查一个分支、一个 PR、进行中的工作或任何 "自 X 以来" 的东西时，agent 会自动使用它。
 
-| Your situation | Reach for |
+| 你的处境 | 使用 |
 | --- | --- |
-| A diff exists and you want to know if it is built right *and* is the right thing | `code-review` |
-| You want bugs hunted in the diff: null paths, races, off-by-one | Claude Code's own built-in review, not this one (see the name clash below) |
-| Nothing is written yet and you want it written test-first | [tdd](https://aihero.dev/skills-tdd) |
-| A whole spec needs building, review included | [implement](https://aihero.dev/skills-implement), which calls this skill itself |
-| The whole codebase has drifted, not one diff | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) |
-| Something is broken and you do not know why | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
+| 存在一个 diff，你想知道它是否构建得正确*且*是正确的事 | `code-review` |
+| 你想在 diff 里猎杀 bug：空值路径、竞态、差一错误 | Claude Code 自带的内置审查，不是这个（见下面的名字冲突） |
+| 还没写任何东西，你想以测试优先的方式写出来 | [tdd](https://aihero.dev/skills-tdd) |
+| 需要构建一整份规格，包括审查 | [implement](https://aihero.dev/skills-implement)，它自己会调用这个 skill |
+| 是整个代码库漂移了，不是一个 diff | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) |
+| 有东西坏了，你不知道为什么 | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
 
-You must supply the fixed point. If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff is not empty, so a mistyped branch name fails in front of you instead of inside two sub-agents.
+你必须提供那个固定点。如果你不提供，skill 会要求一个，而不是猜测。在派生任何东西之前，它先检查 ref 能否解析、diff 是否非空，这样打错的分支名会当着你的面失败，而不是在两个子 agent 内部失败。
 
-## Prerequisites
+## 前置条件
 
-The Standards axis needs nothing. It reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing.
+Standards 轴什么都不需要。它读仓库记录的任何东西（`CODING_STANDARDS.md`、`CONTRIBUTING.md` 之类），当仓库什么都没记录时退回一条内置基线。
 
-The Spec axis needs a spec to exist and be findable. It looks in this order:
+Spec 轴需要一份规格存在且可找到。它按这个顺序查找：
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, a GitLab `!67`), fetched through the tracker doc.
-2. A path you pass in as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch or feature name.
-4. Asking you.
+1. commit message 里的 issue 引用（`#123`、`Closes #45`、GitLab 的 `!67`），通过 tracker 文档抓取。
+2. 你作为参数传入的一个路径。
+3. `docs/`、`specs/` 或 `.scratch/` 下匹配分支或特性名的规格文件。
+4. 问你。
 
-Step 1 depends on the tracker doc, which [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) writes. Without it the axis still works if you hand it a path. With no spec at all, the skill skips the Spec sub-agent and the report says "no spec available" rather than inventing requirements.
+第 1 步依赖 tracker 文档，那是 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 写的。没有它，只要你给它一个路径，这条轴仍然工作。完全没有规格时，skill 跳过 Spec 子 agent，报告写 "no spec available"，而不是编造需求。
 
-## The two axes
+## 两条轴
 
 | | Standards | Spec |
 | --- | --- | --- |
-| Question | Is it built right? | Is it the right thing? |
-| Reads | The repo's documented standards, plus the smell baseline | The originating issue or spec |
-| Reports | Documented breaches (can be hard), and smells (always judgement calls) | Missing or partial requirements, scope creep, requirements implemented wrongly |
-| Every finding cites | The standards file and the rule, or the named smell plus the hunk | The line of the spec |
+| 问题 | 它构建得正确吗？ | 它是正确的事吗？ |
+| 读什么 | 仓库记录的标准，加上异味基线 | 最初的 issue 或规格 |
+| 报告什么 | 有据可查的违规（可以是硬性的），以及异味（永远是判断问题） | 缺失或部分实现的需求、范围蔓延、实现错了的需求 |
+| 每条发现引用 | 标准文件和规则，或点名的异味加上 hunk | 规格的那一行 |
 
-This design exists to avoid a generic review skill that does not know your standards. Such a skill flags what is deliberate in your codebase and misses the invariants your codebase depends on. So the repo's own documentation is the [primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source) on the Standards axis, and **the repo always overrides**.
+这个设计是为了避免一个不了解你标准的通用审查 skill。那样的 skill 会把你代码库里刻意的设计标成问题，又漏掉你代码库依赖的不变量。所以在 Standards 轴上，仓库自己的文档是[一手资料](https://www.aihero.dev/ai-coding-dictionary/primary-source)，**仓库永远优先**。
 
-The **smell baseline** sits under the repo's standards. It is twelve code smells from chapter 3 of Fowler's _Refactoring_: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest. Each is a labelled heuristic ("possible Feature Envy"), never a hard violation. Each states what the smell is and how to fix it, so a finding comes with a fix attached rather than only a complaint. Both axes skip anything your linter already enforces.
+**异味基线**位于仓库标准之下。它是 Fowler 的 _Refactoring_ 第三章里的十二种代码异味：Mysterious Name、Duplicated Code、Feature Envy、Data Clumps、Primitive Obsession、Repeated Switches、Shotgun Surgery、Divergent Change、Speculative Generality、Message Chains、Middle Man、Refused Bequest。每一种都是带标签的启发式判断（"可能的 Feature Envy"），绝不是硬性违规。每一种都说明异味是什么、怎么修，于是一条发现带着修复而来，而不只是一句抱怨。两条轴都跳过你的 linter 已经在强制的东西。
 
-## Common questions
+## 常见问题
 
-**It collides with Claude Code's own `/code-review`. What do I do?**
+**它和 Claude Code 自带的 `/code-review` 撞名了。我该怎么办？**
 
-This is the most reported problem with the skill, and it is not fixed. Claude Code ships its own `/code-review`, which does something different: it hunts bugs in the diff, where this one checks spec compliance and repo standards. When you install this library, one of them wins, and which one depends on how you installed:
+这是这个 skill 报告最多的问题，而且没修。Claude Code 自带一个 `/code-review`，它做的事不一样：它在 diff 里猎杀 bug，而这个检查的是规格合规和仓库标准。当你安装这个库时，两者会有一个胜出，哪个胜出取决于你的安装方式：
 
-- **Plugin marketplace.** Every skill gets a `mattpocock-skills:` prefix, and the built-in becomes hard to reach at the unqualified name.
-- **Plain skills install.** The local file wins, and this skill shadows the built-in.
+- **插件市场。** 每个 skill 都得到一个 `mattpocock-skills:` 前缀，内置的就很难再用无修饰的名字访问。
+- **普通 skill 安装。** 本地文件胜出，这个 skill 遮蔽内置的。
 
-The recommended answer is to turn off Claude Code's built-in skills: set `"disableBundledSkills": true` in `~/.claude/settings.json`. That saves a lot of [context](https://www.aihero.dev/ai-coding-dictionary/context), the collision stops mattering, and skills that call `code-review` by name ([implement](https://aihero.dev/skills-implement), [implement-spec](https://aihero.dev/skills-implement-spec)) reach this one. The shadowing itself is arguably a Claude Code [harness](https://www.aihero.dev/ai-coding-dictionary/harness) bug (a skill author should be free to name a skill anything), so the other answer is to rename the local copy. `npx skills update` undoes an edit to the frontmatter or a renamed directory. The durable workaround users report is to fork the skill to a new name and drop `code-review` from the managed set. Keep a note of the commit you forked from so you can re-sync by hand.
+推荐的答案是关掉 Claude Code 的内置 skill：在 `~/.claude/settings.json` 里设 `"disableBundledSkills": true`。这省下大量[上下文](https://www.aihero.dev/ai-coding-dictionary/context)，撞名变得无关紧要，而按名字调用 `code-review` 的 skill（[implement](https://aihero.dev/skills-implement)、[implement-spec](https://aihero.dev/skills-implement-spec)）会到达这一个。遮蔽本身可以说是一个 Claude Code [框架](https://www.aihero.dev/ai-coding-dictionary/harness) bug（skill 作者应该可以自由给 skill 起任何名字），所以另一个答案是把本地副本改名。`npx skills update` 会撤销对 frontmatter 的编辑或改名的目录。用户报告的持久变通办法是把 skill 分叉成一个新名字，并把 `code-review` 从受管理的集合里去掉。记下你分叉自哪个 commit，以便手动重新同步。
 
-**Its sub-agents keep invoking `/code-review` again and spawn more agents.**
+**它的子 agent 不断再次调用 `/code-review` 并派生更多 agent。**
 
-This is a known open bug. Several people have reproduced it, in more than one harness. The Standards and Spec prompts do not forbid delegation, so a sub-agent can find the skill again and fan out again. One report reached more than 50 agents. The fix people have applied on forks is one line appended to both sub-agent briefs: "Do not invoke `/code-review` or spawn additional agents: perform this review directly." Some prefer to handle it at the harness level so every skill inherits the guard. Neither is in the shipped skill yet. If you run this unattended, watch the agent count.
+这是一个已知未修的 bug。几个人复现过，在不止一个框架里。Standards 和 Spec 的提示词没有禁止委派，所以子 agent 能再次找到这个 skill，然后再次扇出。一份报告达到了 50 多个 agent。人们在分叉上应用的修复是在两份子 agent 简报末尾各加一行："不要调用 `/code-review` 或派生额外 agent：直接执行这次审查。" 有些人更愿意在框架层处理，让每个 skill 都继承这道护栏。两者都还没进入发布的 skill。如果你无人值守地跑它，盯着 agent 数量。
 
-**Should I run it in the same [session](https://www.aihero.dev/ai-coding-dictionary/session) that wrote the code?**
+**我该在写代码的那场[会话](https://www.aihero.dev/ai-coding-dictionary/session)里跑它吗？**
 
-Prefer a fresh one. As one reader put it: "Same context reviewing itself isn't review, it's confirmation bias with a slash command." An agent that reviews in the authoring session has every assumption that shaped the code in its context. An independent reviewer would not have that context. This is also why people ask for [implement](https://aihero.dev/skills-implement) without its built-in review step, because that step runs the review inside the session that just wrote the diff. The independent version is to invoke `/code-review` yourself from a clean session.
+更该用一个全新的会话。正如一位读者所说："同一个上下文审查自己不是审查，是带着斜杠命令的确认偏误。" 在创作会话里审查的 agent，上下文里带着塑造了代码的每一个假设。一个独立的评审者不会有那些上下文。这也是为什么人们要一个不带内置审查步骤的 [implement](https://aihero.dev/skills-implement)，因为那一步是在刚写出 diff 的会话里跑审查。独立版本是你自己从一个干净的会话里调用 `/code-review`。
 
-**After every ticket, or once at the end?**
+**每张工单后跑一次，还是最后跑一次？**
 
-Both work, and the skill does not decide for you. Per-ticket keeps each diff small enough that the Spec axis has one clear spec to check against, which is the mode `implement` uses. Batching to the end of a branch catches interactions between tickets that the per-ticket passes each miss. If you are unsure, review per ticket and run one final pass against the branch point.
+两者都行，skill 不替你决定。每张工单后跑，能让每个 diff 小到 Spec 轴只有一份清晰的规格可查，这也是 `implement` 用的模式。攒到分支末尾再跑，能抓住逐张工单都漏掉的工单之间的相互作用。如果你拿不准，就每张工单后审查，再针对分支起点跑最后一遍。
 
-**Can I trust the findings?**
+**这些发现可信吗？**
 
-Not without checking. Sub-agent output is a hypothesis, not evidence. One team reported a dozen breaking changes that prose-based reviews had missed. The skill combines the two reports as they are, or lightly cleaned. It does not re-verify each claim against the files, so a finding can cite the wrong location or overstate an impact. Read the citation on each finding before you act on it. The skill requires every finding to carry a citation (a standards rule, a smell plus its hunk, or a spec line), and that is what makes the findings checkable.
+不核实就不可信。子 agent 的输出是一个假设，不是证据。一个团队报告了十几处文字审查漏掉的破坏性改动。这个 skill 按原样合并两份报告，或略作清理。它不会拿文件逐条重新验证每个论断，所以一条发现可能引用错误的位置，或夸大影响。行动之前先读每条发现上的引用。这个 skill 要求每条发现都带引用（一条标准规则、一个异味加上它的 hunk，或规格的一行），正是这一点让发现可被检查。
 
-**Why does it find new problems every single time I run it?**
+**为什么我每次跑它都发现新问题？**
 
-Each fix adds new code to review, and the judgement-call half of the Standards axis gives different results from run to run. One reader described the loop: "/code-review and /improve-code-architecture always find new stuff every time. I implement fixes, rerun these skills, and again and again." There is no convergence guarantee. Treat a pass as a list of leads. Act on the ones with a cited rule behind them, then stop. Do not run it in a loop until it comes back clean, because it never will.
+每次修复都加入新代码供审查，而 Standards 轴里需要判断的那一半每次运行给出的结果也不同。一位读者这样描述这个循环："`/code-review` 和 `/improve-code-architecture` 每次总能找到新东西。我实现修复，重跑这些 skill，一次又一次。" 没有收敛保证。把一次通过当成一张线索清单。只对有引用规则支撑的那些采取行动，然后停下。不要把它循环跑到干净为止，因为它永远不会干净。
 
-**Does it review my uncommitted work?**
+**它审查我未提交的工作吗？**
 
-Yes. It reviews everything since the merge-base with your fixed point: commits, staged and unstaged changes, and new files that git doesn't ignore. Unrelated edits in your working tree get reviewed too, so stash those first.
+审查。它审查自你与固定点的 merge-base 以来的一切：commit、已暂存和未暂存的改动，以及 git 不忽略的新文件。工作树里无关的改动也会被审查，所以先把那些 stash 起来。
 
-## It's working if
+## 见效的标志
 
-- It refuses to start on a bad ref or an empty diff, before any sub-agent is spawned.
-- The report arrives as two separate blocks under `## Standards` and `## Spec`, not one merged list.
-- Every Standards finding names either a rule in one of your repo's files or one of the twelve smells, with the hunk quoted; every Spec finding quotes a line of the spec.
-- The closing summary gives a worst issue per axis and declines to pick an overall winner.
-- With no spec available, the Spec block says so instead of listing requirements it inferred from the code.
+- 在派生任何子 agent 之前，它拒绝从一个坏的 ref 或一个空 diff 开始。
+- 报告以 `## Standards` 和 `## Spec` 下两个独立的块到达，而不是一份合并的清单。
+- 每条 Standards 发现都点名你某个仓库文件里的一条规则或十二种异味之一，并引用 hunk；每条 Spec 发现都引用规格的一行。
+- 结尾的总结给每条轴各一个最严重问题，并拒绝选出总体赢家。
+- 没有规格可用时，Spec 块如实说明，而不是列出它从代码里推断出的需求。
 
-## Where it fits
+## 它在流程中的位置
 
-`code-review` is the review step near the tail of the build chain: `grill-with-docs → to-spec → to-tickets → implement → code-review → retro`. It also stands alone on any branch or PR you point it at.
+`code-review` 是构建链尾部的审查步骤：`grill-with-docs → to-spec → to-tickets → implement → code-review → retro`。它也能独立运行在你指向的任何分支或 PR 上。
 
-- [implement](https://aihero.dev/skills-implement) is the closest neighbour. It drives the build and calls this skill as its own closing review before committing. [implement-spec](https://aihero.dev/skills-implement-spec) does the same once, over the whole integration branch.
-- [retro](https://aihero.dev/skills-retro) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check or the `CODING_STANDARDS.md` rule the Standards axis then reads.
-- [pr](https://aihero.dev/skills-pr) writes the pull request body once the reviewed work goes up.
-- [to-spec](https://aihero.dev/skills-to-spec) and [to-tickets](https://aihero.dev/skills-to-tickets) produce the document the Spec axis checks against, so a vague spec makes that axis vague.
-- [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) is the whole-codebase counterpart, because this skill only looks at one diff.
+- [implement](https://aihero.dev/skills-implement) 是最亲近的邻居。它驱动构建，并在提交前把这个 skill 作为自己的收尾审查调用。[implement-spec](https://aihero.dev/skills-implement-spec) 在整个集成分支上做一次同样的事。
+- [retro](https://aihero.dev/skills-retro) 在它之后，并调节它。当一场会话显示审查漏掉了某一类错误时，`retro` 提出检查或 `CODING_STANDARDS.md` 规则，Standards 轴随后读取它。
+- [pr](https://aihero.dev/skills-pr) 在审查过的工作提交上去后写 PR 正文。
+- [to-spec](https://aihero.dev/skills-to-spec) 和 [to-tickets](https://aihero.dev/skills-to-tickets) 产出 Spec 轴核对的文档，所以一份模糊的规格会让那条轴也模糊。
+- [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) 是面向整个代码库的对应物，因为这个 skill 只看一个 diff。
 
-[ask-matt](https://aihero.dev/skills-ask-matt) routes across the whole set when you are unsure which skill the situation wants.
+当你不确定当下需要哪个 skill 时，[ask-matt](https://aihero.dev/skills-ask-matt) 在整个集合里为你指路。

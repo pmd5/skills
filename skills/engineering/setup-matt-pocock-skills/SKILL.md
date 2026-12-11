@@ -1,122 +1,122 @@
 ---
 name: setup-matt-pocock-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
+description: "为本仓库配置工程类 skill：设置它的 issue tracker、triage 标签词汇和领域文档布局。在使用其他工程 skill 之前运行一次。"
 disable-model-invocation: true
 ---
 
-# Setup Matt Pocock's Skills
+# 配置 Matt Pocock 的 Skills
 
-Scaffold the per-repo configuration that the engineering skills assume:
+搭建工程类 skill 所假定的每仓库配置：
 
-- **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
-- **Triage labels**: the strings used for the five canonical triage roles
-- **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- **Issue tracker**：issue 住在哪里（默认是 GitHub；本地 markdown 也开箱即用）
+- **Triage 标签**：用于五个规范 triage 角色的字符串
+- **领域文档**：`GLOSSARY.md` 和 ADR 放在哪里，以及读取它们的消费者规则
 
-This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
+这是一个提示驱动的 skill，不是确定性脚本。先探索，呈现你发现的东西，与用户确认，然后写入。
 
-## Process
+## 流程
 
-### 1. Explore
+### 1. 探索
 
-Look at the current repo to understand its starting state. Read whatever exists; don't assume:
+查看当前仓库以理解它的起始状态。读一切存在的东西；不要假设：
 
-- `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
-- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
-- `docs/adr/` and any `src/*/docs/adr/` directories
-- `docs/agents/`: does this skill's prior output already exist?
-- `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
-- Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
-- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
+- `git remote -v` 和 `.git/config`：这是一个 GitHub 仓库吗？是哪一个？
+- 仓库根目录下的 `AGENTS.md` 和 `CLAUDE.md`：是否存在其中任一个？其中是否已有 `## Agent skills` 一节？
+- 仓库根目录下的 `GLOSSARY.md` 和 `GLOSSARY-MAP.md`，以及遗留的 `CONTEXT.md` / `CONTEXT-MAP.md`。如果存在遗留文件，主动提出用 `git mv` 把它改成它的 `GLOSSARY` 名字，并在 `docs/agents/domain.md` 中重写那些名字。
+- `docs/adr/` 以及任何 `src/*/docs/adr/` 目录
+- `docs/agents/`：这个 skill 先前的输出是否已存在？
+- `.scratch/`：一个迹象，表明本地 markdown issue tracker 约定已被使用
+- `triage` skill 是否已安装？（与这个 skill 并排的一个 `triage` skill 文件夹，或你可用 skill 中的 `triage`。）这决定了 B 节是否运行。
+- [限界上下文](https://martinfowler.com/bliki/BoundedContext.html)，DDD 意义上的。几乎每个仓库都只有一个。
 
-### 2. Present findings and ask
+### 2. 呈现发现并提问
 
-Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
+总结有什么、缺什么。然后按顺序处理各节。一节，一个答案，再下一节。
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's only one bounded context).
+每节都以推荐的答案开头，这样用户一个词就能接受。只有当选择真正出现分支时才给一行解释；当探索已经解决了问题时，就完全跳过该节（`triage` 未安装时的 B 节，只有一个限界上下文时的 C 节）。
 
-**Section A: Issue tracker.**
+**A 节：Issue tracker。**
 
-> Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `triage`, and `to-spec` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
+> 解释：“issue tracker” 是这个仓库中 issue 所在的地方。像 `to-tickets`、`triage` 和 `to-spec` 这样的 skill 从它读取并向它写入。它们需要知道自己该调用 `gh issue create`、在 `.scratch/` 下写一个 markdown 文件，还是遵循你描述的某种其他工作流。选一个你实际用来跟踪这个仓库工作的地方。
 
-Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
+默认姿态：这些 skill 是为 GitHub 设计的。如果某个 `git remote` 指向 GitHub，就提议它。如果某个 `git remote` 指向 GitLab（`gitlab.com` 或自托管主机），就提议 GitLab。否则（或用户更愿意时），提供：
 
-- **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
-- **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
-- **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
-- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
+- **GitHub**：issue 住在仓库的 GitHub Issues 里（使用 `gh` CLI）
+- **GitLab**：issue 住在仓库的 GitLab Issues 里（使用 [`glab`](https://gitlab.com/gitlab-org/cli) CLI）
+- **本地 markdown**：issue 作为这个仓库 `.scratch/<feature>/` 下的文件存在（适合单人项目或没有 remote 的仓库）
+- **其他**（Jira、Linear 等）：请用户用一段话描述工作流；skill 会把它记录为自由格式的散文
 
-Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off: a user who wants external PRs in the triage queue can flip the flag in the file later.
+把选择记录在 `docs/agents/issue-tracker.md`。GitHub 和 GitLab 模板带一个 “PRs as a request surface” 开关，默认**关闭**。让它保持关闭：一个想让外部 PR 进入 triage 队列的用户，以后可以在文件里翻这个开关。
 
-A GitHub or GitLab tracker needs a reachable repo. When the user picks one and no `git remote` points at that host, get the repo URL from them and wire it up (`git init` if needed, `git remote add origin <url>`) before going further. Done when `gh repo view` / `glab repo view` prints the project from inside this directory; if it can't, stop and tell the user what's missing.
+一个 GitHub 或 GitLab tracker 需要一个可达的仓库。当用户选中其中一个、而没有任何 `git remote` 指向那个主机时，向他们要仓库 URL 并接好（`git init`，如果需要的话，然后 `git remote add origin <url>`），再继续。当 `gh repo view` / `glab repo view` 从这个目录里打印出项目时就算完成；如果打印不出，就停下来告诉用户缺什么。
 
-**Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
+**B 节：Triage 标签词汇。** 如果 `triage` skill 未安装（探索已经告诉你），就完全跳过这一节，因为一个未安装的 skill 不需要标签。
 
-If it is installed, ask exactly one question:
+如果它已安装，只问一个问题：
 
-> Do you want to keep the default triage labels? (recommended: **yes**)
+> 你想保留默认的 triage 标签吗？（推荐：**是**）
 
-The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
+默认值是五个规范角色，每个标签字符串等于它的名字：`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`。选**是**时，按原样写入。只有当用户说否，通常是因为他们的 tracker 已经用了别的名字（例如用 `bug:triage` 代表 `needs-triage`），才收集这些覆盖值，让 `triage` 应用已有的标签，而不是创建重复的。
 
-**Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
+**C 节：领域文档。** 默认**单上下文**（仓库根目录下一个 `GLOSSARY.md` + `docs/adr/`）。这适合几乎每个仓库；不问就直接写入。
 
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
+只有当探索发现了多个限界上下文时，才提供**多上下文**（一个根的 `GLOSSARY-MAP.md` 指向各上下文的 `GLOSSARY.md` 文件）。然后确认他们想要哪种布局。
 
-### 3. Confirm and edit
+### 3. 确认并编辑
 
-Show the user a draft of:
+向用户展示以下内容的草稿：
 
-- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+- 要加到正在编辑的 `CLAUDE.md` / `AGENTS.md` 中那一个里的 `## Agent skills` 块（选择规则见第 4 步）
+- `docs/agents/issue-tracker.md`、`docs/agents/domain.md` 和 `docs/agents/triage-labels.md` 的内容（最后一个仅在 `triage` 已安装时）
 
-Let them edit before writing.
+让他们在写入前编辑。
 
-### 4. Write
+### 4. 写入
 
-**Pick the file to edit:**
+**选择要编辑的文件：**
 
-- If `CLAUDE.md` exists, edit it.
-- Else if `AGENTS.md` exists, edit it.
-- If neither exists, ask the user which one to create; don't pick for them.
+- 如果 `CLAUDE.md` 存在，编辑它。
+- 否则如果 `AGENTS.md` 存在，编辑它。
+- 如果两者都不存在，问用户要创建哪一个；不要替他们选。
 
-Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
+当 `CLAUDE.md` 已存在时，绝不创建 `AGENTS.md`（反之亦然）；始终编辑已经存在的那一个。
 
-If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
+如果所选文件中已有 `## Agent skills` 块，就就地更新它的内容，而不是追加一个重复的。不要覆盖用户对周围章节的编辑。
 
-The block:
+这个块：
 
 ```markdown
 ## Agent skills
 
 ### Issue tracker
 
-[one-line summary of where issues are tracked]. See `docs/agents/issue-tracker.md`.
+[一行摘要，说明 issue 在哪里跟踪]。见 `docs/agents/issue-tracker.md`。
 
 ### Triage labels
 
-[one-line summary of the label vocabulary]. See `docs/agents/triage-labels.md`.
+[一行摘要，说明标签词汇]。见 `docs/agents/triage-labels.md`。
 
 ### Domain docs
 
-[one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+[一行摘要，说明布局："single-context" 或 "multi-context"]。见 `docs/agents/domain.md`。
 ```
 
-On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
+在 GitLab 上，用以下内容结束 `### Issue tracker` 摘要：“Write merge request (MR) descriptions with the `pr` skill.”
 
-Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
+只有在 `triage` 已安装且 B 节运行时，才包含 `### Triage labels` 子块并写入 `docs/agents/triage-labels.md`。否则两者都省略。
 
-When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
+当 B 节在 GitHub 或 GitLab 上运行时，为 tracker 缺失的每个已配置标签创建它（`gh label create` / `glab label create`）。
 
-Then write the docs files using the seed templates in this skill folder as a starting point:
+然后用这个 skill 文件夹中的种子模板作为起点，写入那些 docs 文件：
 
-- [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
-- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
-- [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
-- [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
-- [domain.md](./domain.md): domain doc consumer rules + layout
+- [issue-tracker-github.md](./issue-tracker-github.md)：GitHub issue tracker
+- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md)：GitLab issue tracker
+- [issue-tracker-local.md](./issue-tracker-local.md)：本地 markdown issue tracker
+- [triage-labels.md](./triage-labels.md)：标签映射（仅在 `triage` 已安装时）
+- [domain.md](./domain.md)：领域文档消费者规则 + 布局
 
-For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
+对于 “其他” issue tracker，用用户的描述从头写 `docs/agents/issue-tracker.md`。
 
-### 5. Done
+### 5. 完成
 
-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+告诉用户配置完成。提一下他们以后可以直接编辑 `docs/agents/*.md`；只有当他们想切换 issue tracker 或从头重来时，才需要重新运行这个 skill。

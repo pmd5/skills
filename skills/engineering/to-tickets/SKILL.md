@@ -1,105 +1,105 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker).
+description: 把一份计划、spec 或当前对话拆分成一组 tracer-bullet 式的工单，每张都声明其阻塞边，并发布到已配置的 tracker 上（本地是一个工单一个文件、边写成文本；真实 tracker 上是原生阻塞链接）。
 disable-model-invocation: true
 ---
 
-# To Tickets
+# 拆成工单
 
-Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
+把一份计划、spec 或对话拆成一组**工单**：tracer-bullet 式的垂直切片，每张都声明**阻塞**它的工单。
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+issue tracker 和 triage 标签词汇应该已经提供给你了。如果没有，告诉用户运行 `/setup-matt-pocock-skills`。
 
-## Process
+## 流程
 
-### 1. Gather context
+### 1. 收集上下文
 
-Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
+基于对话上下文里已有的东西工作。如果用户把一个引用（一个 spec 路径、一个 issue 编号或 URL）作为参数传入，就获取它并阅读它的完整正文和评论。
 
-### 2. Explore the codebase (optional)
+### 2. 探索代码库（可选）
 
-If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
+如果你还没有探索过代码库，就探索它以理解代码的当前状态。工单标题和描述应使用项目的领域术语表词汇，并尊重你所触及区域内的 ADR。
 
-Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
+寻找预先重构代码、让实现更容易的机会。“让改动变容易，然后做这个容易的改动。”
 
-### 3. Draft vertical slices
+### 3. 起草垂直切片
 
-Break the work into **tracer bullet** tickets.
+把工作拆成 **tracer bullet** 式的工单。
 
 <vertical-slice-rules>
 
-- Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
-- A completed slice is demoable or verifiable on its own
-- Each slice is sized to fit in a single fresh context window
-- Any prefactoring should be done first
+- 每个切片切出一条狭窄但**完整**的路径，贯穿每一层（schema、API、UI、测试）：是垂直的，而不是某一层的水平切片
+- 一个完成的切片能独立演示或验证
+- 每个切片的规模要能装进一个全新的上下文窗口
+- 任何预先重构都应先做
 
 </vertical-slice-rules>
 
-Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
+给每张工单它的**阻塞边**：在它能开始之前必须完成的那些工单。一张没有阻塞项的工单可以立刻开始。
 
-**Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
+**大范围重构是垂直切片的例外。** **大范围重构**是一次机械改动（重命名一列、给一个共享符号改类型），其**影响范围**扇面铺满整个代码库，于是一次编辑同时打断成千上万个调用点，没有任何垂直切片能变绿。不要强行把它做成 tracer bullet；按**扩展-收缩**来排序。先扩展：在旧形式旁加上新形式，这样什么都不坏。然后按影响范围的大小分批迁移调用点（按包、按目录），每批是一张自己的、被扩展那步阻塞的工单，因为旧形式仍然存在，所以 CI 一批一批地保持绿色。最后收缩：当没有调用方剩下时，删掉旧形式，放在一张被每个迁移批次阻塞的工单里。当连各个批次都无法独自保持绿色时，保留这个顺序，但让它们共享一条集成分支，这条分支上的所有批次都阻塞于最后一张集成分支并验证的工单；绿色只在那一张上被承诺。
 
-### 4. Quiz the user
+### 4. 向用户提问
 
-Present the proposed breakdown as a numbered list. For each ticket, show:
+把提议的拆分以编号列表呈现。对每张工单，展示：
 
-- **Title**: short descriptive name
-- **Blocked by**: which other tickets (if any) must complete first
-- **What it delivers**: the end-to-end behaviour this ticket makes work
+- **标题**：简短的描述性名字
+- **被谁阻塞**：哪些其他工单（如果有）必须先完成
+- **它交付什么**：这张工单让哪条端到端的行为能工作
 
-Ask the user:
+询问用户：
 
-- Does the granularity feel right? (too coarse / too fine)
-- Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
-- Should any tickets be merged or split further?
+- 粒度感觉合适吗？（太粗 / 太细）
+- 阻塞边正确吗：每张工单是否只依赖于真正门控它的工单？
+- 有没有工单应该合并或进一步拆分？
 
-Iterate until the user approves the breakdown.
+迭代直到用户认可这份拆分。
 
-### 5. Publish the tickets to the configured tracker
+### 5. 把工单发布到已配置的 tracker
 
-Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
+发布认可的工单。**怎么做**取决于 `/setup-matt-pocock-skills` 配置的 tracker；工单本身两种方式都一样，只有阻塞边的形态变化：
 
-- **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
-- **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation). Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.
+- **本地文件** → 在 `.scratch/<feature-slug>/issues/<NN>-<slug>.md` 下一个工单一个文件，按依赖顺序从 `01` 开始编号（阻塞项在前）。每个文件的 “被谁阻塞” 列出它依赖的编号/标题。使用下面的逐工单文件模板：一个工单一个文件，绝不用一个合并的文件。
+- **真实的 issue tracker（GitHub、Linear ……）** → 按依赖顺序（阻塞项在前）为每个工单发布一个 issue，这样每张工单的阻塞边都能引用真实的标识符。在平台有原生阻塞关系的地方使用它；否则把每张工单的 “被谁阻塞” 设为阻塞它的那些 issue。如果来源是某个已有 issue，就让每张工单成为它的子 issue（tracker 文档中的操作）。除非另有指示，都打上 `ready-for-agent` triage 标签；工单天生就是 agent 可拿取的。
 
-Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
+沿着**前沿**工作：任何阻塞项都已完成的工单。对于一条纯线性的链，那就是从上到下。
 
-Do NOT close or modify any parent issue.
+不要关闭或修改任何父 issue。
 
 <local-ticket-template>
 
-# <NN>: <Ticket title>
+# <NN>: <工单标题>
 
-**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+**要构建什么：** 这张工单让哪条端到端的行为能工作，从用户的视角写，不是逐层的实现清单。
 
-**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
+**被谁阻塞：** 门控这张工单的那些工单的编号/标题，或 “无（可以立刻开始）”。
 
-**Status:** ready-for-agent
+**状态：** ready-for-agent
 
-- [ ] Acceptance criterion 1
-- [ ] Acceptance criterion 2
+- [ ] 验收标准 1
+- [ ] 验收标准 2
 
 </local-ticket-template>
 
 <issue-template>
 
-## Parent (optional)
+## 父项（可选）
 
-The parent issue's title followed by its reference on the tracker.
+父 issue 的标题，后跟它在 tracker 上的引用。
 
-## What to build
+## 要构建什么
 
-The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation.
+这张工单让哪条端到端的行为能工作，从用户的视角写，不是逐层的实现。
 
-## Acceptance criteria
+## 验收标准
 
-- [ ] Criterion 1
-- [ ] Criterion 2
+- [ ] 标准 1
+- [ ] 标准 2
 
-## Blocked by
+## 被谁阻塞
 
-- A reference to each blocking ticket, or "None (can start immediately)". Omit this section when blockers were set as native edges.
+- 对每张阻塞工单的引用，或 “无（可以立刻开始）”。如果阻塞项被设为原生边，就省略这一节。
 
 </issue-template>
 
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+无论哪种形式，都避免具体的文件路径或代码片段：它们很快过时。例外：如果某个原型产出的片段比散文更精确地编码了一个决策（状态机、reducer、schema、类型形态），就内联它并简短注明它来自原型。只裁剪出决策丰富的部分，不是一个可运行的 demo，只是重要的部分。

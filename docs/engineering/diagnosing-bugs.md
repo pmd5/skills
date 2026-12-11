@@ -1,94 +1,101 @@
-## What it does
+## 它做什么
 
-`diagnosing-bugs` runs a six-phase diagnosis on a hard bug or a performance regression: build a repro, minimise it, rank hypotheses, instrument, fix with a regression test, clean up.
+`diagnosing-bugs` 对一个棘手的 bug 或性能回退运行六阶段诊断：构建复现、最小化它、给假设排序、加插桩、用回归测试修复、清理。
 
-It will not let the agent form a theory until a **tight** feedback loop exists: one named command, already run once, that goes red on *this* bug and green when it is fixed. Given a bug report, a coding agent by default reads code and guesses. This skill blocks that. If no red-capable command exists, there is no Phase 2. That single gate is what the skill is for. Once the loop exists, everything after it (bisection, hypothesis-testing, instrumentation) is mechanical.
+在存在一个**紧密的**反馈循环之前，它不允许 agent 形成理论：一条点名的命令，已经跑过一次，它在*这个* bug 上变红、在修复后变绿。拿到一份 bug 报告，编码 agent 默认会读代码然后猜。这个 skill 阻止那样做。如果不存在能变红的命令，就没有第 2 阶段。单单这一道关卡就是这个 skill 的意义所在。一旦循环存在，其后的一切（二分、假设检验、插桩）都是机械的。
 
-## When to reach for it
+## 何时使用
 
-Type `/diagnosing-bugs`, or the agent reaches for it on its own when a task fits. It is model-invoked, and fires on "diagnose" or "debug this", or on a report that something is broken, throwing, failing, or slow.
+输入 `/diagnosing-bugs`，或者当任务匹配时，agent 会自己使用它。它是模型调用的，在 "诊断" 或 "调试这个" 上触发，或者在关于某东西坏了、抛错、失败或变慢的报告上触发。
 
-Reach for it on the hard ones: a bug you can't solve at first look, an intermittent flake, a regression introduced between two known-good states. It is slow and thorough on purpose, so it is the wrong tool for a question you want answered in one message.
+把它用在难的那些上：一眼解决不了的 bug、间歇性抖动、在两个已知良好状态之间引入的回退。它刻意又慢又彻底，所以对那种你想一条消息就得到答案的问题，它是错的工具。
 
-| Your situation | Where to go |
+| 你的处境 | 去哪里 |
 | --- | --- |
-| A specific defect you can describe as a symptom | This skill |
-| A slow endpoint or a timing regression with a known before-and-after | This skill. It has a performance branch (measure a baseline, then bisect) |
-| "Where are the bottlenecks in this codebase?", no specific symptom | Not this skill. It diagnoses one known failure, it does not audit |
-| A raw bug report from someone else, not yet confirmed or written up | [triage](https://aihero.dev/skills-triage) first |
-| Throwaway code to answer a design question, not chase a defect | [prototype](https://aihero.dev/skills-prototype) |
-| Building a planned behaviour test-first | [tdd](https://aihero.dev/skills-tdd) |
-| Asking what would have prevented the bug, once it is fixed | [retro](https://aihero.dev/skills-retro), run in the same session |
-| No good seam exists to lock the bug down | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture), which you start yourself |
+| 一个你能描述为症状的具体缺陷 | 本 skill |
+| 一个变慢的接口或一个前后已知的性能回退 | 本 skill。它有一条性能分支（测量基线，然后二分） |
+| "这个代码库里瓶颈在哪？" 没有具体症状 | 不是本 skill。它诊断一个已知的失败，不做审计 |
+| 别人发来的一份原始 bug 报告，还没确认或整理 | 先 [triage](https://aihero.dev/skills-triage) |
+| 为回答设计问题而写的临时代码，不是追查缺陷 | [prototype](https://aihero.dev/skills-prototype) |
+| 以测试优先的方式构建一个已规划的行为 | [tdd](https://aihero.dev/skills-tdd) |
+| 修复之后追问本来怎样能防住这个 bug | [retro](https://aihero.dev/skills-retro)，在同一场会话里跑 |
+| 没有好的接缝可以把 bug 锁定 | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture)，由你自己启动 |
 
-## The tight loop is the skill
+## 紧密循环就是这个 skill
 
-Phase 1 gets the most effort because it is the only hard phase. The skill lists ways to build the loop, roughly in order of preference:
+第 1 阶段耗去最多力气，因为它是唯一困难的阶段。skill 按大致的偏好顺序列出构建循环的方法：
 
-1. A failing test at whatever seam reaches the bug.
-2. A curl or HTTP script against a running dev server.
-3. A CLI invocation with a fixture input, diffed against a known-good snapshot.
-4. A headless browser script asserting on DOM, console, or network.
-5. A replayed capture: a saved request, payload, or event log, run through the code path in isolation.
-6. A throwaway harness: a minimal subset of the system, one function call.
-7. A property or fuzz loop, for "sometimes wrong output".
-8. A bisection harness you can hand to `git bisect run`.
-9. A differential loop: same input, old version against new.
-10. A [human-in-the-loop](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop) bash script, last resort. The skill ships `scripts/hitl-loop.template.sh` for this: the agent runs the script, you follow prompts in your terminal, and your answers come back as parseable output.
+1. 在能触及这个 bug 的任意接缝上的一个失败测试。
+2. 对一个运行中的开发服务器发起的 curl 或 HTTP 脚本。
+3. 一次带 fixture 输入的 CLI 调用，与已知良好的快照做 diff。
+4. 一个无头浏览器脚本，对 DOM、console 或网络做断言。
+5. 一次重放的录制：保存的请求、载荷或事件日志，隔离地跑过那条代码路径。
+6. 一个一次性测试台：系统的最小子集，一次函数调用。
+7. 一个 property 或 fuzz 循环，用于 "有时输出错误"。
+8. 一个可以交给 `git bisect run` 的二分测试台。
+9. 一个差分循环：同样的输入，旧版本对新版本。
+10. 一个[人在回路](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)的 bash 脚本，最后手段。skill 为此附带 `scripts/hitl-loop.template.sh`：agent 运行脚本，你在终端里跟着提示走，你的回答以可解析的输出传回来。
 
-*A* loop is not the goal. **Tight** is: fast (seconds), deterministic (same verdict every run), sharp (asserts your exact symptom, not "didn't crash"), and runnable by the agent without you. A 30-second flaky loop is barely better than none. For a bug that only shows up sometimes, the target is not a clean repro but a **higher reproduction rate**: loop the trigger, parallelise, add stress, inject sleeps, until the flake rate is high enough to debug against.
+*一个*循环不是目标。**紧密**才是：快（几秒）、确定性（每次运行结论相同）、锐利（断言你的确切症状，而不是 "没崩"）、并且无需你就能由 agent 运行。一个 30 秒的抖动循环几乎等于没有。对于一个只是偶尔出现的 bug，目标不是干净的复现，而是**更高的复现率**：把触发器循环起来、并行化、加压、注入 sleep，直到抖动率高到足以用来调试。
 
-When the agent cannot build one, the skill tells it to stop and say so, list what it tried, and ask you for [environment](https://www.aihero.dev/ai-coding-dictionary/environment) access, a captured artifact, or permission to add temporary instrumentation. It must not go on to form hypotheses anyway.
+当 agent 建不出循环时，skill 让它停下并说明，列出它试过的东西，向你要[环境](https://www.aihero.dev/ai-coding-dictionary/environment)访问权、一份录制的产物，或添加临时插桩的许可。它绝不能就此继续形成假设。
 
-## The gates between phases
+## 阶段之间的关卡
 
-The phases are gates, not a checklist. The agent cannot enter a phase until a specific condition is true.
+这些阶段是关卡，不是清单。只有某个特定条件为真，agent 才能进入下一阶段。
 
-| Gate | What has to be true |
+| 关卡 | 必须为真的条件 |
 | --- | --- |
-| Into Phase 2 | A named command, already run and pasted with its output, that can go red on this bug |
-| Into Phase 3 | The repro is reproduced *and* minimised: every remaining element is needed to reproduce the bug |
-| Into Phase 4 | 3–5 ranked, falsifiable hypotheses exist, each stating its prediction, shown to you before any is tested |
-| Into Phase 5 | Probes map to a specific prediction, one variable at a time, every debug log has a tag like `[DEBUG-a4f2]`, so one grep finds them all for cleanup |
-| Done | The original repro no longer reproduces, the instrumentation is gone, and the commit message names the hypothesis that turned out correct |
+| 进入第 2 阶段 | 一条点名的命令，已经运行并连同输出一起粘贴过来，它能在这个 bug 上变红 |
+| 进入第 3 阶段 | 复现被重现*并且*被最小化：剩下的每个元素都是复现这个 bug 所必需的 |
+| 进入第 4 阶段 | 存在 3 到 5 个排好序、可证伪的假设，每个都陈述了它的预测，并在任何被测试之前展示给你 |
+| 进入第 5 阶段 | 探针对应某个具体预测，一次只动一个变量，每条调试日志都带一个像 `[DEBUG-a4f2]` 这样的标签，这样一个 grep 就能把它们全找出来清理 |
+| 完成 | 原始复现不再重现，插桩已移除，commit message 点名了最终被证明正确的那个假设 |
 
-Phase 5 has one exception. The agent writes the regression test before the fix, but only if a **correct seam** exists for it: one where the test exercises the real bug pattern as it occurs at the call site. Where the only available seam is too shallow, the skill tells the agent to say so instead of writing a test that gives false confidence. The missing seam is itself a finding, and the agent records it instead of hiding it.
+第 5 阶段有一个例外。agent 在修复之前写回归测试，但前提是存在一个**正确的接缝**：一条能让测试复现调用点处真实 bug 模式的接缝。在唯一可用的接缝太浅的地方，skill 让 agent 说明情况，而不是写一个给出虚假信心的测试。缺失的接缝本身就是一条发现，agent 记录它而不是藏起它。
 
-## Common questions
+## 常见问题
 
-**It fires on quick questions where I just wanted a direct answer.**
-This is the most-reported problem with the skill. On GPT-5.6-Sol especially, users report it triggering on a plain description of a problem: "the model triggers the rather formal diagnosing-bugs skill instead. It then goes on to construct a reproduction scenario (often building a mock scenario with limited value) before giving me a response or suggestion. This results in considerable reply delays." Four separate people reported the same problem on [issue #578](https://github.com/mattpocock/skills/issues/578). The accepted fix is to start with a lighter approach and move to the full diagnosis only when the problem needs it, but that change has not shipped. The skill is tuned for Claude Code's invocation behaviour, and a [model](https://www.aihero.dev/ai-coding-dictionary/model) with a lower activation threshold fires it too often. Until the fix ships, the workaround is to say what you want ("just answer this, don't diagnose") or to disable model invocation for it in your [harness](https://www.aihero.dev/ai-coding-dictionary/harness).
+**在我只想直接要一个答案的快速问题上，它也会触发。**
 
-**Can I point it at a codebase and ask where the performance problems are?**
-No. It diagnoses one failure you can already name. Its performance branch is for a regression with a symptom (establish a baseline measurement, then bisect, measure first and fix second), not for a proactive sweep. A skill for the proactive version was [proposed and closed](https://github.com/mattpocock/skills/issues/431); no skill does it now.
+这是这个 skill 报告最多的问题。尤其是在 GPT-5.6-Sol 上，用户报告它在对一个问题的平铺直叙上触发："模型触发了相当正式的 diagnosing-bugs skill。然后它继续构建一个复现场景（往往造出一个价值有限的模拟场景），才给我回应或建议。这造成了相当的回复延迟。" 四个人在 [issue #578](https://github.com/mattpocock/skills/issues/578) 上报告了同样的问题。被接受的修法是从更轻的方式入手，只在问题确实需要时才进入完整诊断，但那个改动还没发布。这个 skill 是针对 Claude Code 的调用行为调校的，一个激活阈值更低的[模型](https://www.aihero.dev/ai-coding-dictionary/model)会过于频繁地触发它。在修复发布前，变通办法是说清你要什么（"只要回答这个，别诊断"），或者在你的[框架](https://www.aihero.dev/ai-coding-dictionary/harness)里为它禁用模型调用。
 
-**Does it stop and ask me before it writes the fix?**
-No. Only Phase 3 has a human checkpoint: the ranked hypothesis list is shown to you before any is tested, and the agent continues with its own ranking if you are away. There is no gate between instrumentation and the fix, so the agent can start writing code before you have agreed with its root cause. [Issue #124](https://github.com/mattpocock/skills/issues/124) asks for that gate and is still open. If you want it, say so when you invoke the skill.
+**我能把它指向一个代码库，问性能问题在哪吗？**
 
-**I already ran `/triage` on this bug report. Is this the same work again?**
-Partly, and neither skill says so. As one reader put it: "Triage's step 3 is essentially a shallow, bounded instance of diagnosing-bugs Phase 1–2, but neither file mentions the other." Triage does a bounded "is this actually a bug, and what is the surface" pass; this skill does the thorough version. Running triage first is not wasted, because its verification often gives you most of Phase 1's raw material. But expect this skill to redo that work in full, and expect no cross-reference to tell you so.
+不能。它诊断一个你已经能点名的失败。它的性能分支是为有症状的回退准备的（建立基线测量，然后二分，先测量后修复），不是为主动扫描。一个做主动版本的 skill 被[提议过又关闭了](https://github.com/mattpocock/skills/issues/431)；现在没有 skill 做这件事。
 
-**Will the repro output it pastes leak secrets?**
-It might. The skill asks the agent to paste the invocation and its output, and to request artifacts like HAR files, log dumps, and core dumps. No instruction tells the agent to sanitise them. [Issue #674](https://github.com/mattpocock/skills/issues/674) raises exactly this (credentials, tokens, cookies, and personal data copied into a chat, an issue, or a PR) and proposes a redaction guardrail. It is open and unimplemented. Treat redaction as your job for now, particularly before the output goes anywhere public.
+**它在写修复之前会停下来问我吗？**
 
-**My security scanner flagged this skill as high risk.**
-Snyk flags it, and the flag is a false positive. It is the only skill in the set that ships an executable shell script (`hitl-loop.template.sh`) alongside instructions to run it and to curl a dev server. A shipped `.sh` file, instructions to run it, and outbound HTTP together are enough to trigger a static scanner. The script itself is about 30 lines of `read -r -p` prompts that pause for human input. The scanner rates what the skill could do, not a proven exploit.
+不会。只有第 3 阶段有人类检查点：排好序的假设列表在任何假设被测试之前展示给你，如果你不在，agent 按自己的排序继续。插桩和修复之间没有关卡，所以 agent 可以在你同意它的根因之前就开始写代码。[Issue #124](https://github.com/mattpocock/skills/issues/124) 要求加这道关卡，还开着。如果你要它，在调用 skill 时说明。
 
-**What happened to `/diagnose`?**
-v1.0.0 renamed it to `/diagnosing-bugs`. The old name no longer exists. Anything of yours that chains `/diagnose` (a wrapper skill, a saved prompt) needs updating.
+**我已经对这份 bug 报告跑过 `/triage` 了。这是同一件事再做一遍吗？**
 
-## It's working if
+部分是，而且两个 skill 都没这么说。正如一位读者所说："Triage 的第 3 步本质上是 diagnosing-bugs 第 1 到 2 阶段的一个浅而受限的实例，但两个文件都没提到对方。" Triage 做一个受限的 "这是不是真的 bug、表层是什么" 的检查；这个 skill 做彻底版本。先跑 triage 不算浪费，因为它的验证常常给你第 1 阶段的大部分原始材料。但要预期这个 skill 会完整地重做那部分工作，而且没有任何交叉引用提醒你。
 
-- It shows you a command and its red output before it offers a single theory. If theory arrives first, the skill is not running.
-- The failure it reproduces is the one you reported, not a nearby one it found on the way.
-- It shrinks the repro before it starts guessing, and can tell you why it needs each remaining piece.
-- It shows you a ranked list of 3–5 hypotheses, each with a prediction you could falsify, before it tests any of them.
-- Every debug log it adds carries a tag like `[DEBUG-a4f2]`, and a grep for that tag comes back empty when it declares done.
-- The commit or PR message names which hypothesis was right.
-- When it cannot lock the bug down with a test, it says so instead of writing a shallow one.
+**它粘贴的复现输出会泄露机密吗？**
 
-## Where it fits
+可能会。skill 要求 agent 粘贴调用及其输出，并要求提供像 HAR 文件、日志转储和 core dump 这样的产物。没有任何指令告诉 agent 对它们做脱敏。[Issue #674](https://github.com/mattpocock/skills/issues/674) 正是提出这一点（凭据、token、cookie 和个人数据被复制进聊天、issue 或 PR），并提议一道脱敏护栏。它还开着、没实现。目前把脱敏当成你自己的事，尤其是在输出要发往任何公开地方之前。
 
-`diagnosing-bugs` is a reach-for-it-anytime standalone. You start it when something is broken, and it ends when the fix and its regression test are in. It keeps no state and needs no prior setup. [ask-matt](https://aihero.dev/skills-ask-matt) routes "Something's broken" here.
+**我的安全扫描器把这个 skill 标记为高风险。**
 
-Two neighbours matter. [retro](https://aihero.dev/skills-retro) comes after it: once the fix is in, run it in the same session to ask what would have prevented the bug, while the session has more information than it had at the start. `diagnosing-bugs` never invokes `retro` itself, because `retro` is user-invoked. [triage](https://aihero.dev/skills-triage) comes before it for bugs that arrive as raw reports from other people, and does a shallower version of the same first two phases.
+Snyk 会标记它，而这是一个误报。它是整套 skill 里唯一一个在附带运行指令和 curl 开发服务器指令的同时，发布了一个可执行 shell 脚本（`hitl-loop.template.sh`）的。一个随附的 `.sh` 文件、运行它的指令，加上出站 HTTP，合在一起足以触发静态扫描器。脚本本身大约是 30 行 `read -r -p` 的提示，等着人工输入。扫描器评的是这个 skill *可能*做什么，不是一个已被证实的利用。
+
+**`/diagnose` 怎么了？**
+
+v1.0.0 把它改名为 `/diagnosing-bugs`。旧名字不存在了。你任何串接 `/diagnose` 的东西（包装 skill、保存的提示词）都需要更新。
+
+## 见效的标志
+
+- 在给出任何一个理论之前，它先给你看一条命令及其红色输出。如果理论先到，说明 skill 没在运行。
+- 它复现的失败是你报告的那个，不是它途中发现的邻近的一个。
+- 它在开始猜之前先缩小复现，并能告诉你为什么剩下的每一块都需要。
+- 在测试任何假设之前，它给你看一个 3 到 5 个假设的排序列表，每个都带一个可证伪的预测。
+- 它添加的每条调试日志都带一个像 `[DEBUG-a4f2]` 这样的标签，而当它宣布完成时，grep 那个标签返回空。
+- commit 或 PR message 点名了哪个假设是对的。
+- 当它无法用测试锁定 bug 时，它如实说明，而不是写一个浅薄的测试。
+
+## 它在流程中的位置
+
+`diagnosing-bugs` 是一个随时可用的独立 skill。你在有东西坏了时启动它，在修复和回归测试到位时结束。它不保留状态，不需要任何前置设置。[ask-matt](https://aihero.dev/skills-ask-matt) 把 "有东西坏了" 路由到这里。
+
+有两个重要的邻居。[retro](https://aihero.dev/skills-retro) 在它之后：修复到位后，在同一场会话里跑它，追问本来怎样能防住这个 bug，此时会话掌握的信息比开头多。`diagnosing-bugs` 从不自己调用 `retro`，因为 `retro` 是用户调用的。[triage](https://aihero.dev/skills-triage) 在它之前，处理那些以别人发来的原始报告形式到达的 bug，并做同样前两个阶段的一个更浅的版本。

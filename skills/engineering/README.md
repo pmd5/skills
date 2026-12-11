@@ -1,34 +1,34 @@
-# Engineering
+# Engineering（工程）
 
-Skills I use daily for code work.
+我每天用于代码工作的 skill。
 
-## User-invoked
+## 用户调用
 
-Reachable only when you type them (Claude Code: `disable-model-invocation: true`; Codex: `policy.allow_implicit_invocation: false` in `agents/openai.yaml`).
+只有你输入它们时才可触达（Claude Code：`disable-model-invocation: true`；Codex：`agents/openai.yaml` 中的 `policy.allow_implicit_invocation: false`）。
 
-- **[ask-matt](./ask-matt/SKILL.md)**: Ask which skill or flow fits your situation. A router over the user-invoked skills in this repo.
-- **[grill-with-docs](./grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
-- **[triage](./triage/SKILL.md)**: Move issues through a state machine of triage roles.
-- **[improve-codebase-architecture](./improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-- **[setup-matt-pocock-skills](./setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo.
-- **[to-spec](./to-spec/SKILL.md)**: Turn the current conversation into a spec and publish it to the issue tracker.
-- **[to-tickets](./to-tickets/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, whether as text in a local file or as native blocking links on a real tracker.
-- **[implement](./implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.
-- **[implement-spec](./implement-spec/SKILL.md)**: Implement a whole spec on one integration branch. Works the tickets as a task graph, running implementer subagents across the ready frontier for maximum concurrency, then closes out with `/code-review`.
-- **[wayfinder](./wayfinder/SKILL.md)**: Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on the issue tracker, resolved one at a time until the way to the destination is clear.
-- **[retro](./retro/SKILL.md)**: Suggest improvements to the coding agent's environment (navigation, automated checks, coding standards, steering files, tooling) after a session, most severe first.
+- **[ask-matt](./ask-matt/SKILL.md)**：询问哪种 skill 或流程适合你的处境。它是本仓库中所有用户调用 skill 的路由器。
+- **[grill-with-docs](./grill-with-docs/SKILL.md)**：拷问式访谈，同时构建你项目的领域模型，打磨术语，并就地更新 `GLOSSARY.md` 和 ADR。
+- **[triage](./triage/SKILL.md)**：让 issue 在一系列 triage 角色组成的状态机中流转。
+- **[improve-codebase-architecture](./improve-codebase-architecture/SKILL.md)**：扫描代码库寻找深化机会，以可视化的 HTML 报告呈现，然后对你选中的那个进行拷问式梳理。
+- **[setup-matt-pocock-skills](./setup-matt-pocock-skills/SKILL.md)**：为本仓库配置工程类 skill（issue tracker、triage 标签、领域文档布局）。每个仓库运行一次。
+- **[to-spec](./to-spec/SKILL.md)**：把当前对话变成一份 spec 并发布到 issue tracker。
+- **[to-tickets](./to-tickets/SKILL.md)**：把任意计划、spec 或对话拆成一组 tracer-bullet 式的工单，每张都声明其阻塞边，可以写成文本放在本地文件，也可以写成真实 tracker 上的原生阻塞链接。
+- **[implement](./implement/SKILL.md)**：构建由 spec 或一组工单描述的工作，在预先约定的接缝处驱动 `/tdd`，并在提交前用 `/code-review` 收尾。
+- **[implement-spec](./implement-spec/SKILL.md)**：在一个集成分支上实现整份 spec。把工单当作任务图来处理，在就绪前沿上运行实现者子 agent 以获得最大并发，最后用 `/code-review` 收尾。
+- **[wayfinder](./wayfinder/SKILL.md)**：规划一大块单个 agent 会话装不下的工作，把它变成 issue tracker 上由决策工单组成的共享地图，一张一张解决，直到通往目的地的路清晰起来。
+- **[retro](./retro/SKILL.md)**：在一次会话之后，对编码 agent 的环境提出改进建议（导航、自动检查、编码标准、引导文件、工具），最严重的排在最前。
 
-## Model-invoked
+## 模型调用
 
-Model- or user-reachable (rich trigger phrasing so the model can reach for them).
+模型或用户都可触达（带有丰富的触发措辞，方便模型调用它们）。
 
-- **[prototype](./prototype/SKILL.md)**: Build a throwaway prototype to answer a design question: a single shareable HTML file for state/logic, or several toggleable UI variations.
+- **[prototype](./prototype/SKILL.md)**：构建一个一次性的原型来回答某个设计问题：用于状态/逻辑的单份可分享 HTML 文件，或几个可切换的 UI 变体。
 
-- **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
-- **[research](./research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in the repo, run as a background agent.
-- **[tdd](./tdd/SKILL.md)**: Test-driven development with a red-green-refactor loop. Builds features or fixes bugs one vertical slice at a time.
-- **[domain-modeling](./domain-modeling/SKILL.md)**: Actively build and sharpen a project's domain model by challenging terms, stress-testing with scenarios, and updating `GLOSSARY.md` and ADRs inline.
-- **[codebase-design](./codebase-design/SKILL.md)**: Shared discipline and vocabulary for designing deep modules: small interfaces, clean seams, testable through the interface.
-- **[code-review](./code-review/SKILL.md)**: Two-axis review of the diff since a fixed point: **Standards** (does it follow the repo's coding standards, plus a Fowler smell baseline?) and **Spec** (does it faithfully implement the originating issue/spec?), run as parallel sub-agents.
-- **[pr](./pr/SKILL.md)**: The shape a pull request body should take: a summary as the smallest visual that makes the change clear, before/after evidence that it works, and a merge-danger call (one-way or two-way door, plus blast radius).
-- **[wizard](./wizard/SKILL.md)**: Generate an interactive bash wizard that walks a human through steps only they can perform: provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover.
+- **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)**：针对疑难 bug 和性能退化的有纪律的诊断循环：建立一个针对该 bug 会变红的反馈回路 → 最小化 → 提出假设 → 插桩 → 修复 → 回归测试。
+- **[research](./research/SKILL.md)**：针对高可信度的一手来源调查一个问题，并把发现以带引用的 Markdown 文件形式记录在仓库里，作为后台 agent 运行。
+- **[tdd](./tdd/SKILL.md)**：测试驱动开发，采用红-绿-重构循环。一次一个垂直切片地构建功能或修复 bug。
+- **[domain-modeling](./domain-modeling/SKILL.md)**：通过质疑术语、用场景做压力测试、就地更新 `GLOSSARY.md` 和 ADR，主动构建并打磨项目的领域模型。
+- **[codebase-design](./codebase-design/SKILL.md)**：设计深模块的共享纪律和词汇：小接口、干净的接缝、可通过接口测试。
+- **[code-review](./code-review/SKILL.md)**：对某个固定点之后的 diff 做两轴评审：**标准**（是否遵循仓库的编码标准，外加 Fowler 坏味道基线？）和 **Spec**（是否忠实实现了最初的 issue/spec？），以并行子 agent 运行。
+- **[pr](./pr/SKILL.md)**：规定了 pull request 正文应有的形态：一个能让改动清晰呈现的最小可视化摘要、能证明其可用的前后证据，以及一个合并风险判断（单向门还是双向门，外加影响范围）。
+- **[wizard](./wizard/SKILL.md)**：生成一个交互式 bash 向导，引导人完成只有人才能执行的步骤：配置基础设施、设置凭据或 CI secrets、走过陌生的第三方面板，或运行一次性的迁移或切换。

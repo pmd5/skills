@@ -1,91 +1,91 @@
-## What it does
+## 它做什么
 
-`ask-matt` is the router over the skills in this repo. You describe the situation you are in (an idea you cannot start, a pile of incoming bug reports, a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has run long), and it names the skill or the sequence of skills that fits, plus where the human decisions in that sequence sit.
+`ask-matt` 是本仓库 skill 的路由器。你描述你所在的处境（一个无法开始的想法、一堆涌进来的 bug 报告、一段已经拖了很久的[会话](https://www.aihero.dev/ai-coding-dictionary/session)），它点出合适的 skill 或 skill 序列，外加序列中人的决定落在哪里。
 
-It recommends and stops. It does not grill, write a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), open a file or fire the skill it just named; what you get back is the next thing to type, and you type it. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
+它只推荐，然后停下。它不 grilling、不写[规格](https://www.aihero.dev/ai-coding-dictionary/spec)、不开文件，也不触发它刚点名的 skill；你拿回来的是下一个该输入的东西，由你去输入。它也是本仓库 skill 的一份手写地图，而不是对你已安装内容的扫描，所以它不会把你自己的 skill 或别人的作者的 skill 路由给你。
 
-## When to reach for it
+## 何时使用
 
-You invoke this by typing `/ask-matt`; the agent won't reach for it on its own.
+你通过输入 `/ask-matt` 来调用它；agent 不会自己使用它。
 
-| Your situation | What the router gives back |
+| 你的处境 | 路由器给回什么 |
 | --- | --- |
-| An idea, and no idea where to start | The head of the main flow, and whether the build is small enough to skip the spec |
-| Bugs and requests arriving from other people | The [triage](https://aihero.dev/skills-triage) on-ramp, and why [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) you generated yourself don't belong on it |
-| Two skills that look interchangeable | The line between them, and it is usually one concrete test rather than a matter of taste. [grill-me](https://aihero.dev/skills-grill-me) or [grill-with-docs](https://aihero.dev/skills-grill-with-docs) turns on whether you are in a working directory; [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [wayfinder](https://aihero.dev/skills-wayfinder) turns on whether the effort fits one session |
-| A long session and a decision about the [context](https://www.aihero.dev/ai-coding-dictionary/context) | The ordered tree over the five options at a phase boundary |
-| A skill you have already picked | Nothing useful. Invoke that skill directly. |
+| 有一个想法，却不知从何下手 | 主流程的开端，以及构建是否小到可以跳过规格 |
+| bug 和请求从别人那里涌来 | [triage](https://aihero.dev/skills-triage) 的入口，以及为什么你自己生成的[工单](https://www.aihero.dev/ai-coding-dictionary/ticket)不属于那里 |
+| 两个看起来可以互换的 skill | 它们之间的界线，而且通常是一条具体的测试，而不是口味问题。[grill-me](https://aihero.dev/skills-grill-me) 还是 [grill-with-docs](https://aihero.dev/skills-grill-with-docs)，取决于你是否在工作目录里；[grill-with-docs](https://aihero.dev/skills-grill-with-docs) 还是 [wayfinder](https://aihero.dev/skills-wayfinder)，取决于这项努力是否装得进一场会话 |
+| 一段很长的会话，和一个关于[上下文](https://www.aihero.dev/ai-coding-dictionary/context)的决定 | 阶段边界上五个选项的有序决策树 |
+| 一个你已经选好的 skill | 没什么有用的。直接调用那个 skill。 |
 
-## Prerequisites
+## 前置条件
 
-The router names skills; it does not install them. Everything it points at has to be installed for the recommendation to be actionable, and it only knows the promoted skills in this repo.
+路由器点名 skill；它不安装它们。它指向的一切都必须已安装，推荐才可操作，而它只知道本仓库里提升过的 skill。
 
-The tracker-dependent routes (triage, `to-spec`, `to-tickets`, `implement`) assume [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) has already configured an issue tracker in the repo. The router recommends them even before that has happened.
+依赖 tracker 的路由（triage、`to-spec`、`to-tickets`、`implement`）假定 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 已经在仓库里配置好了一个 issue tracker。即使在那之前，路由器也会推荐它们。
 
-## Flows, not skills
+## 流程，而非 skill
 
-The skill's leading word is **flow**, a path *through* the skills rather than a single skill. When you name your situation, the router places you at a step on a flow. That is a different answer from "here is the skill that matches your keywords". There are five kinds of route, and the skill itself describes them in full:
+这个 skill 的前导词是 **flow**，是一条*穿过* skill 的路径，而不是单个 skill。当你说出你的处境时，路由器把你放在某个流程的一个步骤上。这给出的答案不同于 "这里是匹配你关键词的 skill"。有五类路由，skill 自己完整描述了它们：
 
-- **The main flow**, idea to ship. Grill, spec, tickets, implement (one ticket at a time, or the whole task graph in parallel with [implement-spec](https://aihero.dev/skills-implement-spec)), review, then [retro](https://aihero.dev/skills-retro), which feeds what the build taught back into the agent's environment. It has two branches. One is a prototype detour, for when a question needs runnable code to settle it. The other is the spec-and-tickets split, which is only worth its cost when the build spans more than one session.
-- **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports, something broken, or an effort too foggy and too large to hold in one session.
-- **Codebase health**, upkeep rather than feature work. [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) surveys the code for deepening opportunities, and each one it finds re-enters the main flow as an idea.
-- **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run.
-- **A vocabulary layer underneath**, the two references the other skills pull in when the words rather than the process are the problem.
+- **主流程**，从想法到交付。grilling、规格、工单、实现（一次一张工单，或者用 [implement-spec](https://aihero.dev/skills-implement-spec) 并行跑整张任务图）、评审，然后 [retro](https://aihero.dev/skills-retro)，后者把构建教到的东西反馈回 agent 的环境。它有两条分支。一条是原型绕道，用于某个问题需要可运行代码才能解决时。另一条是规格与工单的拆分，只有在构建跨不止一场会话时才值它的成本。
+- **入口**，用于会产生工作、然后汇入主流程的处境：涌进来的 bug 报告、某个东西坏了、或者一项太模糊太大而无法装进一场会话的努力。
+- **代码库健康**，是维护而非特性工作。[improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) 勘察代码里的深化机会，每一个发现都作为一个想法重新进入主流程。
+- **独立工具**，位于所有流程之外，你单独使用：原型、问卷、research 运行。
+- **底下的词汇层**，其他 skill 在问题出在词而不是流程上时拉进来的两份参考。
 
-## The phase boundary
+## 阶段边界
 
-The skill's other key idea is the **phase boundary**. A phase is a chunk of work inside a session (the [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), the implementation, the QA), and the boundary between two of them is the only place the question "what do I do with this context?" belongs. Mid-phase there is nothing to decide: continue, or split what is left into [subagents](https://www.aihero.dev/ai-coding-dictionary/subagent).
+这个 skill 的另一个关键想法是**阶段边界**。阶段是会话内的一大块工作（[grilling](https://www.aihero.dev/ai-coding-dictionary/grilling)、实现、QA），两者之间的边界是唯一该问 "我该拿这份上下文怎么办" 的地方。阶段中途没什么要决定的：要么继续，要么把剩下的拆给[子 agent](https://www.aihero.dev/ai-coding-dictionary/subagent)。
 
-| Option | Take it when |
+| 选项 | 何时采用 |
 | --- | --- |
-| **Continue** | The next phase wants this one verbatim, or you have [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone) left. It is the only move that keeps the session as a [primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source), so rule it out first |
-| **`/clear`** | Everything behind you is disposable. The cheapest option, and you cannot undo it if you were wrong |
-| **[handoff](https://aihero.dev/skills-handoff)** | Something has to travel: a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness), a new directory, a colleague, a side task forked mid-phase |
-| **Subagent** | The task is scoped tightly enough to run with you [away from the keyboard](https://www.aihero.dev/ai-coding-dictionary/afk) |
-| **`/compact`** | None of the above. It is the default, and the tree often ends here |
+| **继续** | 下一阶段原样需要这一阶段的上下文，或者你还有[智能区](https://www.aihero.dev/ai-coding-dictionary/smart-zone)余量。这是唯一能把会话作为[一手资料](https://www.aihero.dev/ai-coding-dictionary/primary-source)保留下来的动作，所以先把它排除掉 |
+| **`/clear`** | 你身后的一切都可丢弃。最便宜的选项，但如果你判断错了就无法撤销 |
+| **[handoff](https://aihero.dev/skills-handoff)** | 有东西要移动：一个新[框架](https://www.aihero.dev/ai-coding-dictionary/harness)、一个新目录、一位同事、一个阶段中途分叉的支线任务 |
+| **子 agent** | 任务范围收得足够紧，可以让你[离开键盘](https://www.aihero.dev/ai-coding-dictionary/afk)时运行 |
+| **`/compact`** | 以上都不是。这是默认值，决策树常常落在这里 |
 
-People often get two of these wrong, which is why the router gives the order and not only the list. `/handoff` looks like the general way to move between context windows, but it is not. All it gives you is portability. `/compact` is the last option in the tree, not the first, because each of the four options above it is cheaper or more precise.
+人们常把其中两个搞错，所以路由器给的是顺序而不只是列表。`/handoff` 看上去是跨上下文窗口移动的一般方法，但不是。它给你的只是可移植性。`/compact` 是决策树的最后一个选项，不是第一个，因为它上面的四个选项都更便宜或更精确。
 
-## Common questions
+## 常见问题
 
-**Isn't there just a list of the skills in the right order?**
+**难道不该有一份按正确顺序列出 skill 的清单吗？**
 
-People keep asking for one in the README. This skill is that list. A static table would say `wayfinder → to-spec → to-tickets → implement → code-review → retro` and be wrong for most situations. The important parts are the branches: is there a codebase, does the build span sessions, can talking settle this question. The cost is that the router is maintained by hand, so it lags behind the repo. `/grilling` shipped long before the router named it.
+人们一直在 README 里要这样一份清单。这个 skill 就是那份清单。一张静态表会说 `wayfinder → to-spec → to-tickets → implement → code-review → retro`，而在大多数情形下这是错的。重要的是那些分支：有没有代码库、构建是否跨会话、靠谈论能不能解决这个问題。代价是路由器是手工维护的，所以落后于仓库。`/grilling` 早在路由器点名它之前就发布了。
 
-**It told me half the skills aren't installed.**
+**它告诉我一半 skill 没安装。**
 
-This is a known bug, and it is not fixed. Most of the skills the router routes you through set `disable-model-invocation: true`, which means the harness leaves them out of the skill list it injects into the agent's context. The agent reads that list as exhaustive and reports them missing. In one reported session, it declared the whole spec-and-tickets flow absent and rerouted to bare `/grilling` and `/tdd`. Sixteen of the plugin's twenty-seven skills carry the flag, so this is the common case rather than an edge. They are installed. Type the slash command anyway, or check `.claude-plugin/plugin.json`, which is the authority on what is present.
+这是一个已知 bug，还没修。路由器路由经过的大多数 skill 都设了 `disable-model-invocation: true`，这意味着框架把它们排除在注入 agent 上下文的 skill 列表之外。agent 把那份列表当成完备的，于是报告它们缺失。在一次报告的会话里，它宣称整套规格与工单流程都不存在，然后改道到光秃秃的 `/grilling` 和 `/tdd`。插件的二十七个 skill 里有十六个带这个标志，所以这是常见情形而不是边缘案例。它们是装好了的。照样输入斜杠命令，或者检查 `.claude-plugin/plugin.json`，那才是存在与否的权威。
 
-**It described a skill's behaviour, and the skill doesn't do that.**
+**它描述了一个 skill 的行为，而那个 skill 并不那么做。**
 
-This is also a real bug, and also not fixed. The router answers from its own one-line summary of each skill rather than from the skill. One detailed report tracked three instances in a single session, including a recommendation to skip [to-spec](https://aihero.dev/skills-to-spec) based only on the summary "turn the thread into a spec". The router never opened `to-spec/SKILL.md`. In every case it verified only after the user pushed back, and never on its own initiative. Skipping `to-spec` there cost a real seam check, and the tickets that came out undercounted the work. When the router states something about another skill that you will act on, ask it to open that `SKILL.md` first. The same applies to questions the map does not cover at all, such as whether to use [plan mode](https://www.aihero.dev/ai-coding-dictionary/agent-mode): that answer is the [model](https://www.aihero.dev/ai-coding-dictionary/model)'s inference, not something written down here.
+这也是真 bug，也没修。路由器根据自己对每个 skill 的一行摘要作答，而不是根据 skill 本身。一份详细报告在一次会话里追踪到三处，其中一处仅凭 "把线程变成规格" 这条摘要就推荐跳过 [to-spec](https://aihero.dev/skills-to-spec)。路由器从未打开 `to-spec/SKILL.md`。每一种情形都只在用户反驳后才核实，从不主动。在那里跳过 `to-spec` 代价是一次真正的接缝检查，产出的工单也低估了工作。当路由器就另一个 skill 的行为做出你要据以行动的陈述时，要求它先打开那个 `SKILL.md`。对于地图完全没覆盖的问题也一样，比如是否用[计划模式](https://www.aihero.dev/ai-coding-dictionary/agent-mode)：那个答案是[模型](https://www.aihero.dev/ai-coding-dictionary/model)的推断，不是这里写下的东西。
 
-**Why is it prose instead of a numbered checklist?**
+**为什么它是散文而不是一份编号清单？**
 
-It is a fair complaint. An open issue argues that most of the routing is deterministic and that the narrative makes it hard to scan. Nothing stops you asking for the compressed form: "just give me the sequence" gets you the sequence. The prose carries the conditional part: the branches, where a human decision is expected, and where to clear or compact between steps. A flat checklist drops exactly that.
+这是一个公允的抱怨。一个开放的 issue 认为大部分路由是确定性的，而叙述让它难以扫读。没有什么阻止你要压缩形式："只给我顺序" 就会给你顺序。散文承载的是条件部分：分支、哪里预期有人的决定、步骤之间哪里该 clear 或 compact。一张扁平的清单恰恰把那些丢掉了。
 
-**Can it route over my own skills, or another author's?**
+**它能路由到我自己的 skill 或别人的 skill 吗？**
 
-No. Three separate proposals have asked for a router that reads your local `skills/` directory and recommends from whatever is installed. `ask-matt` is not that. It is a map of one set, maintained by hand, and it knows nothing about skills you wrote or installed from elsewhere.
+不能。有三份独立的提议要求做一个读取你本地 `skills/` 目录、从已安装内容里推荐的路由器。`ask-matt` 不是那个。它是一套 skill 的地图，手工维护，对你自己写的或从别处安装的 skill 一无所知。
 
-**It told me to edit a SKILL.md.**
+**它让我去改一个 SKILL.md。**
 
-That advice is often correct, but the edit rarely lasts. Someone asked it how to make [implement](https://aihero.dev/skills-implement) close tickets, was told to add a line to the skill, and saw the problem at once. `npx skills update` overwrites the file, and the plugin install is read-only. Put standing behaviour in your own `CLAUDE.md` or `AGENTS.md`, or say it in the invocation. Changes you make in the prompt survive updates. People point the flow at Linear instead of GitHub this way, or ask it which open tickets could run in parallel.
+那个建议常常是对的，但修改很少能持久。有人问它怎么让 [implement](https://aihero.dev/skills-implement) 关闭工单，被告知给那个 skill 加一行，然后立刻看出了问题。`npx skills update` 会覆盖文件，而插件安装是只读的。把常驻行为放进你自己的 `CLAUDE.md` 或 `AGENTS.md`，或者在调用时说出来。你在提示词里做的改动能经受更新。人们就是这样把流程指向 Linear 而不是 GitHub，或者让它指出哪些未完成的工单可以并行。
 
-**It named a skill I don't have, or missed one I do.**
+**它点了一个我没有的 skill，或者漏了一个我有的。**
 
-Check the changelog for a rename before assuming it is gone. `writing-great-skills` became [writing-for-agents](https://aihero.dev/skills-writing-for-agents) with no alias, `to-prd` became [to-spec](https://aihero.dev/skills-to-spec), and `pathfinder` became [wayfinder](https://aihero.dev/skills-wayfinder). Four skills were retired outright into the skills that absorbed them: `ubiquitous-language`, `design-an-interface`, `qa` and `request-refactor-plan`. If it misses a skill you have, that is the router's own lag, described above.
+先查变更日志有没有改名，再假设它没了。`writing-great-skills` 变成了 [writing-for-agents](https://aihero.dev/skills-writing-for-agents)，没有别名；`to-prd` 变成了 [to-spec](https://aihero.dev/skills-to-spec)；`pathfinder` 变成了 [wayfinder](https://aihero.dev/skills-wayfinder)。四个 skill 被彻底退役，并入吸收它们的 skill：`ubiquitous-language`、`design-an-interface`、`qa` 和 `request-refactor-plan`。如果它漏了你有的 skill，那是路由器自身的滞后，如上所述。
 
-## It's working if
+## 见效的标志
 
-- It ends by naming what to type and stops there, instead of starting the work itself.
-- The route it gives back mentions where to clear or compact context and where you are expected to review, not just a list of skill names.
-- Where two skills are close, it says which one and why the other is wrong for you.
-- Any claim it makes about another skill's behaviour shows up in the trace as it reading that skill's `SKILL.md`.
-- You recognise your own situation in what it hands back, rather than the nearest generic scenario.
+- 它以点名该输入什么结束，并停在那里，而不是自己开始干活。
+- 它给回的路由提到哪里该 clear 或 compact 上下文、哪里预期你评审，而不只是一串 skill 名。
+- 两个 skill 接近时，它说明是哪一个以及为什么另一个不适合你。
+- 它就另一个 skill 行为做的任何陈述，在轨迹里都表现为它读了那个 skill 的 `SKILL.md`。
+- 你从它交回的东西里认出了自己的处境，而不是最接近的通用场景。
 
-## Where it fits
+## 它在流程中的位置
 
-`ask-matt` is a **standalone router** that sits over the whole set. It is never a step in a chain. It points into every chain, and the other docs pages link back to it so none of them has to redraw the graph. From here you most often land on [grill-with-docs](https://aihero.dev/skills-grill-with-docs), the head of the main flow, or [triage](https://aihero.dev/skills-triage), the on-ramp for work that arrived rather than work you started.
+`ask-matt` 是一个**独立路由器**，位于整个集合之上。它绝不是链条里的一步。它指向每一条链，而其他文档页都链接回它，这样谁都不必重画那张图。从这里你最常落到 [grill-with-docs](https://aihero.dev/skills-grill-with-docs)（主流程的开端），或者 [triage](https://aihero.dev/skills-triage)（为已到达的工作而非你发起的工作准备的入口）。
 
-It is a [secondary source](https://www.aihero.dev/ai-coding-dictionary/secondary-source) over the skills it describes. Where the router and a `SKILL.md` disagree, the `SKILL.md` is right.
+它是它所描述 skill 的一份[二手资料](https://www.aihero.dev/ai-coding-dictionary/secondary-source)。当路由器和某份 `SKILL.md` 不一致时，以 `SKILL.md` 为准。

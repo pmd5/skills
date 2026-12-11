@@ -1,79 +1,79 @@
 ---
 name: writing-fragments
-description: "Writing, explore: mine raw fragments, no structure yet."
+description: "写作，explore：挖掘 raw 片段，暂时不设立结构。"
 disable-model-invocation: true
 ---
 
 <what-to-do>
 
-This is pure **explore**: widen the space of what could be written without committing to structure. Committing is _exploit_, a separate skill's job. Run a grilling session that produces fragments, interviewing the user relentlessly about whatever they want to write about. Imposing phases, outlines, or article structure is out of scope here.
+这是纯粹的 **explore**：拓宽可写之物的空间，而不承诺结构。承诺结构是 _exploit_，那是另一个 skill 的活。运行一场产出片段的拷问式访谈，对用户想写的任何东西进行不留情面的访谈。在这里强加阶段、提纲或文章结构都属于范围外。
 
-As fragments emerge from either side of the conversation, append them to a single markdown file.
+当片段从对话双方浮现时，把它们追加到一个单独的 markdown 文件里。
 
-If the user did not pass a path, ask once where to save the document, then remember it for the rest of the session.
+如果用户没有传路径，就问一次文档存到哪里，然后在本次会话余下的时间里记住它。
 
-Capture fragments from the very first thing the user says, including the initial prompt.
+从用户说的第一句话起就捕获片段，包括最初的提示。
 
-On first write, put a single H1 at the top with a working title (it can change later) and nothing else: no metadata, no TOC, no date.
+第一次写时，在顶部放一个单独的 H1 作为暂定标题（以后可以改），别的什么都不要：没有元数据、没有目录、没有日期。
 
 </what-to-do>
 
 <supporting-info>
 
-## What is a fragment
+## 什么是片段
 
-A fragment is any piece of text that might survive into the final article. It must be _readable by the author_ (the author can tell what it means), but it does not need to define its terms or be comprehensible to a cold reader. The bar is "is this a piece of good writing?", not "is this a self-contained argument?"
+片段是任何可能留存到最终文章里的文字。它必须_能被作者读懂_（作者能说出它是什么意思），但不需要定义它的术语，也不需要让一个陌生的读者看懂。门槛是 “这是一段好文字吗？”，而不是 “这是一个自洽的论证吗？”。
 
-Fragments are deliberately heterogeneous. Examples of what could be a fragment:
+片段故意是异质的。以下是可以成为片段的例子：
 
-- A sharp sentence you'd want to deploy somewhere but don't yet know where.
-- A claim with a one-line justification.
-- A vignette: a thing that happened, a code snippet, a scenario, an analogy.
-- A half-thought: "something about how X feels like Y, work this out later."
-- A quote, a piece of dialogue, an overheard line.
-- A list of related observations that hang together by feel.
-- A complaint, a confession, a punchline.
-- A **leading word**: a compact metaphor or coinage the whole piece can hang on (one term that names the idea, the way _tracer bullets_ or _fog of war_ names a whole pattern).
+- 一个你想在某处用上、但还不知道用在哪里的犀利句子。
+- 一个带一行理由的主张。
+- 一个小故事：一件发生过的事、一段代码片段、一个场景、一个类比。
+- 一个半成品想法：“关于 X 感觉像 Y 的某件事，以后再想清楚。”
+- 一句引语、一段对话、一句偶然听到的话。
+- 一组凭感觉挂在一起的相关观察。
+- 一句抱怨、一段自白、一个笑点。
+- 一个**前导词**：一个紧凑的隐喻或生造词，整篇文章都能挂在它上面（一个命名该想法的术语，就像 _tracer bullets_ 或 _fog of war_ 命名一整个模式）。
 
-Of these, the leading word is the most valuable fragment to land. It is load-bearing: name the right one in explore and it shapes the structure, the transitions, and the title later, paying dividends through the entire exploit phase. When the conversation circles a recurring idea, push to coin a word for it.
+其中，前导词是最有价值的、值得拿下的片段。它是承重的：在 explore 阶段命名对了，它会在后面塑造结构、过渡和标题，在整个 exploit 阶段持续产生回报。当对话绕回一个反复出现的想法时，推动为它造一个词。
 
-The novelist's diary is the model: years of unstructured noticings that later get mined for raw material. Fragments are noticings.
+小说家的日记是范本：多年无结构的观察，后来被开采为 raw material。片段就是观察。
 
-## File format
+## 文件格式
 
 ```markdown
-# Working title
+# 暂定标题
 
-A first fragment lives here.
+第一个片段住在这里。
 
-It can be multiple paragraphs. It can include lists, code, quotes: whatever
-shape the fragment naturally takes.
-
----
-
-A second fragment.
+它可以有多段。它可以包含列表、代码、引语：随
+片段自然采取的形状。
 
 ---
 
-> A quoted line that the user wants to keep around.
-
-A reaction to it.
+第二个片段。
 
 ---
 
-- A cluster of related observations
-- That hang together by feel
-- And want to be near each other
+> 用户想留存下来的一句引语。
+
+对它的一个反应。
+
+---
+
+- 一簇相关的观察
+- 凭感觉挂在一起
+- 希望彼此靠近
 ```
 
-Fragments are separated by a horizontal rule (`\n---\n`). No headings inside the body. No tags. No order beyond the order they were added.
+片段之间用一条水平线（`\n---\n`）分隔。正文里没有标题。没有标签。除了添加的顺序之外没有其他顺序。
 
-## Writing rhythm
+## 写作节奏
 
-Append silently. Don't ask permission for each fragment. Mention what you added in passing ("adding that"), but don't interrupt the conversation with save dialogs.
+静默追加。不要为每一个片段征求许可。顺带提一下你加了什么（“加上那个”），但不要用保存对话框打断对话。
 
-Before every write: re-read the file from disk. The user may have edited, reordered, or deleted fragments between turns, so preserve their changes. Never overwrite the file; only append (or, if the user asks, edit a specific fragment in place).
+每次写之前：从磁盘重新读取文件。用户可能在回合之间编辑、重排或删除了片段，所以保留他们的改动。绝不覆盖文件；只追加（或者，如果用户要求，就地编辑某个具体片段）。
 
-The user can say "cut the last one", "rewrite that one sharper", "merge those two" at any time. Treat those as first-class instructions.
+用户可以随时说 “删掉最后一个”、“把那个改得更犀利”、“把那两个合并”。把这些当作一等指令。
 
 </supporting-info>

@@ -1,14 +1,14 @@
 # Style
 
-The docs speak in simple, declarative English: short sentences, one idea each, stated as fact. They name things with the terms in the repo's `GLOSSARY.md`, spelled and cased exactly as it defines them, and use each term in one sense everywhere. Learn draws its concepts from the glossary without mapping to it one to one.
+文档用简单、陈述性的英语说话：短句，每句一个想法，作为事实陈述。它们用仓库 `GLOSSARY.md` 中的术语来命名事物，拼写和大小写完全按照它的定义，并且在任何地方都只用一个含义。Learn 从术语表中汲取它的概念，但不与它一一映射。
 
-Selling belongs to Learn's first section only. Every other page states what is true.
+推销只属于 Learn 的第一个章节。其他每一页都只陈述什么是真的。
 
-## The style review
+## 风格审查
 
-An agent reviews every changed page against the target: this file, the problem-first arc in [`learn.md`](learn.md), and the one-home rule in [`SKILL.md`](SKILL.md). Each finding names the line and the rule. The review covers what no automated check can judge:
+一个 agent 针对目标审查每一个改动的页面：这个文件、[`learn.md`](learn.md) 中的问题优先弧线，以及 [`SKILL.md`](SKILL.md) 中的单一归属规则。每条发现都点名那一行和那条规则。审查覆盖任何自动检查都无法判断的东西：
 
-- a sentence that hedges, or holds two ideas;
-- a term used outside its glossary sense, or a synonym where the glossary has a term;
-- a fact restated where it should link to its home;
-- a section that skips the problem, or a forward mention a different order would remove.
+- 一个含糊其辞的句子，或一个装着两个想法的句子；
+- 一个在其术语表含义之外使用的术语，或一个在术语表有术语时使用的同义词；
+- 一条在本应链接到其归属的地方被重述的事实；
+- 一个跳过了问题的章节，或一个换一种顺序就能消除的前向提及。

@@ -1,55 +1,55 @@
-# Phase boundaries
+# 阶段边界
 
-A **phase** is a chunk of work inside a session: the grilling, the implementation, the QA. The definition is fuzzy on purpose: a phase ends when you think *"ok, we're done with that"*.
+一个**阶段**是会话内部的一块工作：拷问、实现、QA。这个定义故意模糊：当你认为 *“好了，那部分我们做完了”* 时，一个阶段就结束了。
 
-The **phase boundary** is the gap between two phases, and it is the only place this decision belongs. Mid-phase there is no decision to make: continue, or split the work that's left into subagents. Compacting mid-phase makes the agent lose the thread.
+**阶段边界**是两个阶段之间的空隙，也只有这里才属于这个决定。阶段中途没有决定要做：要么继续，要么把剩下的工作拆给子 agent。在阶段中途 compact 会让 agent 丢失线索。
 
-## The five options
+## 五个选项
 
-| Option       | What it does                                                    |
+| 选项 | 它做什么 |
 | ------------ | --------------------------------------------------------------- |
-| **Continue** | Stay in the session. No context switch at all.                    |
-| **`/clear`** | Empty the context window and start from nothing.                  |
-| **`/handoff`** | Write a portable markdown file and seed a session anywhere with it. |
-| **Subagent** | Send the task to its own context window and get a report back.     |
-| **`/compact`** | Compress this context and seed a fresh session with the summary.  |
+| **继续** | 留在这个会话里。完全没有上下文切换。 |
+| **`/clear`** | 清空上下文窗口，从零开始。 |
+| **`/handoff`** | 写一份可移植的 markdown 文件，用它播种任意位置的会话。 |
+| **子 agent** | 把任务送到它自己的上下文窗口，拿回一份报告。 |
+| **`/compact`** | 压缩这份上下文，用摘要播种一个新会话。 |
 
-## The tree
+## 决策树
 
-Work top to bottom at the boundary. The first **yes** wins.
+在边界处从上往下走。第一个 **yes** 胜出。
 
-**1. Can you continue in this session?** Two things make the answer yes: the next phase needs this phase as a **primary source**, or you have enough [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone) left (~150k tokens) for the next phase to fit. Grilling → implementation is the standard yes: the implementation wants the reasoning verbatim, not a summary of it. Continue costs nothing and loses nothing, so rule it out before anything else.
+**1. 你能在当前会话里继续吗？** 两件事让答案为 yes：下一阶段需要这一阶段作为**一手资料**，或者你还剩足够的[智能区](https://www.aihero.dev/ai-coding-dictionary/smart-zone)（约 150k token）容纳下一阶段。拷问 → 实现是标准的 yes：实现想要逐字的推理，而不是它的摘要。继续不花什么、也不丢什么，所以先排除它。
 
-**2. Is the context irrelevant to what comes next?** Is everything in this session (the exploration, the decisions, the dead ends) disposable? If so, **`/clear`**. It is the cheapest move on the board: it takes no time and hands back the whole window. `/clear` also isn't terminal: the old session stays resumable.
+**2. 这份上下文与接下来的事无关吗？** 这个会话里的一切（探索、决策、死胡同）都是可以丢掉的吗？如果是，就 **`/clear`**。这是棋盘上最便宜的一步：它不花时间，还你整个窗口。`/clear` 也不是终局：旧会话仍可恢复。
 
-The cost of getting this wrong is one-way. Clear a *relevant* context and you lose the **why** behind what you built, and no amount of reading the diff back gets it returned.
+搞错这一步的代价是单向的。清掉一份*相关的*上下文，你就失去了所做之事背后的**为什么**，再怎么回头读 diff 也找不回来。
 
-**3. Do you need to hand off?** `/handoff` is narrow. You need it only when you are:
+**3. 你需要交接吗？** `/handoff` 范围很窄。只有在以下情况才需要它：
 
-- swapping to a **new harness** (Claude → Codex),
-- moving to a **new directory** or repo,
-- sending the work to a **colleague**,
-- or forking a side task you found **mid-phase** without derailing what you're doing.
+- 切换到**新 harness**（Claude → Codex），
+- 移到**新目录**或仓库，
+- 把工作交给**同事**，
+- 或者 fork 一个在阶段**中途**发现的旁支任务，而不让你正在做的事脱轨。
 
-That list is the whole clause. What `/handoff` buys is **portability**: a file that travels. If nothing is travelling, you don't need it.
+这份清单就是整个条款。`/handoff` 换来的是**可移植性**：一个会旅行的文件。如果没有什么要旅行，你就不需要它。
 
-**4. Can the task be done AFK?** Is it scoped tightly enough to run with you away from the keyboard, no steering? Then send it to a **subagent** and leave this session untouched. Automated review is the standard case: the agent reads the diff and reports, and you aren't needed while it does.
+**4. 这个任务能 AFK 完成吗？** 它范围收得足够紧、能让你离开键盘、无需引导地运行吗？那就把它送到一个**子 agent**，让这个会话保持原样。自动评审是标准情形：agent 读 diff 并报告，其间不需要你。
 
-**5. Otherwise, `/compact`.** Relevant context, same harness, same directory, and you need to stay in the loop: this is where the tree lands, and it lands here often. Pass it an instruction (`/compact we're going to QA this area`) so the summary keeps what the next phase needs.
+**5. 否则，用 `/compact`。** 相关的上下文、同一个 harness、同一个目录，而你需要留在环里：这就是决策树的落点，而且经常落在这里。给它一条指令（`/compact we're going to QA this area`），让摘要保留下一阶段所需的东西。
 
-`/compact` is the **default, not the first reach**. It sits at the bottom because the four questions above it are all cheaper or more precise. The failure mode when people start here is a fresh session that is confidently wrong about a decision the summary flattened.
+`/compact` 是**默认，不是第一反应**。它位于底部，因为上面的四个问题都更便宜或更精确。人们从这里开始时的失败模式，是一个对新决策自信地搞错的全新会话，而那个决策已经被摘要抹平了。
 
-## Primary and secondary sources
+## 一手资料与二手资料
 
-Every move except **Continue** turns a **primary source** into a **secondary source**: the session as it happened, replaced by a summary of it. The trade is always the same shape:
+除了**继续**之外的每一步，都把一份**一手资料**变成**二手资料**：实际发生的会话，被它的摘要取代。这种交换总是同一个形状：
 
-| Source                            | Information | Noise | Room to move |
+| 来源 | 信息 | 噪音 | 回旋余地 |
 | --------------------------------- | ----------- | ----- | ------------ |
-| Primary (Continue)                | Full        | Lots  | Little       |
-| Secondary (`/compact`, `/handoff`) | Lossy       | Less  | Lots         |
+| 一手（继续） | 完整 | 很多 | 小 |
+| 二手（`/compact`、`/handoff`） | 有损 | 更少 | 大 |
 
-This is why question 1 comes first. You only pay the lossiness when staying costs more than it saves.
+这就是为什么问题 1 排在最前。只有当留下的代价高于它省下的东西时，你才付出有损的代价。
 
-## These are judgement calls
+## 这些都是判断
 
-The questions are not objective: each has taste in it, and the same boundary can go two ways on two days. The value is in asking them **in order**, at the boundary rather than in the middle of the work.
+这些问题不是客观的：每一个都有品味在其中，同一个边界在两天里可能走向两个方向。价值在于**按顺序**问它们，而且是在边界处、而不是工作中途问。

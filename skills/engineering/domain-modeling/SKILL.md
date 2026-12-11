@@ -1,15 +1,15 @@
 ---
 name: domain-modeling
-description: Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.
+description: 构建并打磨一个项目的领域模型。在讨论代码库术语、编写或编辑 GLOSSARY.md，或记录或编辑 ADR 时使用。
 ---
 
-# Domain Modeling
+# 领域建模
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+在设计的同时主动构建并打磨项目的领域模型。这是*主动*的纪律：质疑术语、发明边界场景、在术语和决策成形那一刻就把它们写下来。（仅仅是*阅读* `GLOSSARY.md` 来找词汇不是这个 skill：那是任何 skill 都能做的一行习惯。这个 skill 用于你在改变模型时，而不只是消费它时。）
 
-## File structure
+## 文件结构
 
-Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
+大多数仓库在 DDD 意义上只有一个[限界上下文](https://martinfowler.com/bliki/BoundedContext.html)：
 
 ```
 /
@@ -21,54 +21,54 @@ Most repos have a single [bounded context](https://martinfowler.com/bliki/Bounde
 └── src/
 ```
 
-If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives:
+如果根目录下存在 `GLOSSARY-MAP.md`，这个仓库就有多个上下文。这张地图指向每个上下文所在的位置：
 
 ```
 /
 ├── GLOSSARY-MAP.md
 ├── docs/
-│   └── adr/                          ← system-wide decisions
+│   └── adr/                          ← 系统级决策
 ├── src/
 │   ├── ordering/
 │   │   ├── GLOSSARY.md
-│   │   └── docs/adr/                 ← context-specific decisions
+│   │   └── docs/adr/                 ← 上下文相关的决策
 │   └── billing/
 │       ├── GLOSSARY.md
 │       └── docs/adr/
 ```
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+惰性创建文件：只有当你有东西要写时才创建。如果不存在 `GLOSSARY.md`，就在第一个术语被确定时创建它。如果不存在 `docs/adr/`，就在需要第一份 ADR 时创建它。
 
-## During the session
+## 会话期间
 
-### Challenge against the glossary
+### 对照术语表质疑
 
-When the user uses a term that conflicts with the existing language in `GLOSSARY.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"
+当用户使用的术语与 `GLOSSARY.md` 中已有的语言冲突时，立刻指出来。“你的术语表把 ‘取消’ 定义为 X，但你看起来指的是 Y。到底是哪个？”
 
-### Sharpen fuzzy language
+### 打磨模糊语言
 
-When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
+当用户使用含糊或被 overloading 的术语时，提出一个精确的规范术语。“你说的是 ‘account’：你指的是 Customer 还是 User？那是两个不同的东西。”
 
-### Discuss concrete scenarios
+### 讨论具体场景
 
-When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
+在讨论领域关系时，用具体场景做压力测试。发明一些探查边界情况的场景，迫使用户对概念之间的边界说得精确。
 
-### Cross-reference with code
+### 与代码交叉核对
 
-When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible. Which is right?"
+当用户陈述某件事如何工作时，检查代码是否一致。如果发现矛盾，就把它摆出来：“你的代码取消的是整个 Order，但你刚说可以部分取消。哪个是对的？”
 
-### Update GLOSSARY.md inline
+### 就地更新 GLOSSARY.md
 
-When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
+当一个术语被确定后，当场更新 `GLOSSARY.md`。不要把这些问题攒起来：发生时就把它们捕获。使用 [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) 中的格式。
 
-`GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+`GLOSSARY.md` 应该完全不含实现细节。不要把 `GLOSSARY.md` 当作 spec、草稿本或实现决策的仓库。它就是一本术语表，仅此而已。
 
-### Offer ADRs sparingly
+### 克制地提供 ADR
 
-Only offer to create an ADR when all three are true:
+只有在三者同时成立时才提议创建 ADR：
 
-1. **Hard to reverse**: the cost of changing your mind later is meaningful
-2. **Surprising without context**: a future reader will wonder "why did they do it this way?"
-3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+1. **难以逆转**：以后改变主意的成本是实实在在的
+2. **没有上下文会令人意外**：未来的读者会想 “他们为什么这么做？”
+3. **是一次真实权衡的结果**：存在过真正的备选方案，而你出于具体原因选了一个
 
-If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+三者缺一，就跳过 ADR。使用 [ADR-FORMAT.md](./ADR-FORMAT.md) 中的格式。

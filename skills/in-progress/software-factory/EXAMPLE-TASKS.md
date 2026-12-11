@@ -1,80 +1,80 @@
-# Example tasks
+# 示例任务
 
-Tasks grouped by the problem they solve. Each names the trigger that starts its runs, what a run does, and what it triggers next. Most factories start as one of these and grow by chaining the next.
+任务按它们解决的问题分组。每一个都点名启动其运行的触发器、一场运行做什么，以及它接下来触发什么。大多数工厂都以其中之一起步，并通过串接下一个而成长。
 
-## Untriaged tickets pile up
+## 未 triage 的工单堆积
 
-**Explore task**
-- Trigger: a ticket is created, or a human labels it.
-- Does: checks the ticket's claims against the codebase, reproducing them where it can, sorts it into a category (easy call, needs a human, not a bug), and leaves its findings on the ticket for the implementer. It never pushes.
-- Triggers: an implementer run for easy calls. Anything else ends with the ticket labelled as waiting for a human.
+**探索任务**
+- 触发器：一张工单被创建，或一个人给它打了标签。
+- 做什么：对照代码库检查工单的主张，在可能的地方复现它们，把它归类（容易判断、需要人、不是 bug），并把发现留在工单上给实现者。它绝不 push。
+- 触发：对容易判断的工单触发一场实现者运行。其他一切以工单被打上 “等待人” 标签结束。
 
-## Ready tickets wait for someone to build them
+## 就绪的工单等着有人来构建
 
-**Implementer task**
-- Trigger: a ticket is labelled ready, by a human or an explore run.
-- Does: builds the ticket until the automated checks pass, and opens a draft PR.
-- Triggers: an automated review run.
+**实现者任务**
+- 触发器：一张工单被打了 ready 标签，由人或一场探索运行打出。
+- 做什么：构建这张工单直到自动检查通过，并开一个草稿 PR。
+- 触发：一场自动评审运行。
 
-## PRs wait for review
+## PR 等着评审
 
-**Automated review task**
-- Trigger: a PR opens with no automated review yet, or a human labels it.
-- Does: reviews the diff against the codebase's standards and the ticket it came from.
-- Triggers: a rework run on a fail. On a pass it ends, and the PR waits for human review before a human merges it.
+**自动评审任务**
+- 触发器：一个 PR 打开时尚无自动评审，或一个人给它打了标签。
+- 做什么：对照代码库的标准和它所来自的工单评审 diff。
+- 触发：失败时触发一场返工运行。通过时它结束，PR 等待人工评审，然后由人合并。
 
-## Failed automated reviews sit unfixed
+## 失败的自动评审放着没人修
 
-**Rework task**
-- Trigger: an automated review run fails a PR.
-- Does: fixes only what the automated review named, and pushes.
-- Triggers: an automated review run. After a set number of fails, it ends with the PR labelled as waiting for a human.
+**返工任务**
+- 触发器：一场自动评审运行让一个 PR 失败。
+- 做什么：只修自动评审点名的东西，然后 push。
+- 触发：一场自动评审运行。经过设定次数的失败后，它以 PR 被打上 “等待人” 标签结束。
 
-## Specs are too big for one run
+## spec 大到一场运行装不下
 
-**Decompose task**
-- Trigger: a spec ticket is labelled.
-- Does: splits the spec into tickets, each recording which tickets it depends on.
-- Triggers: an implementer run.
+**分解任务**
+- 触发器：一张 spec 工单被打了标签。
+- 做什么：把 spec 拆成工单，每张记录它依赖哪些工单。
+- 触发：一场实现者运行。
 
-The implementer run here picks the next ticket whose dependencies are all closed, and triggers itself again until no ticket is left.
+这里的实现者运行挑出下一张依赖项都已关闭的工单，并再次触发自己，直到没有工单剩下。
 
-## Migrating to a stricter automated check
+## 迁移到更严格的自动检查
 
-A new lint rule (or a stricter type setting) is switched on, but only some files pass it. The rule enforces on the passing files, and the failing ones sit on an exception list.
+一条新的 lint 规则（或一个更严格的类型设置）被打开，但只有部分文件通过它。这条规则对通过的文件强制执行，失败的文件待在一个例外清单上。
 
-**Ratchet task**
-- Trigger: a daily clock.
-- Does: takes one file off the exception list, fixes it until the stricter check passes, and opens a PR.
-- Triggers: an automated review run. Once the exception list is empty, the ratchet run has nothing to take and the migration is done.
+**棘轮任务**
+- 触发器：一个每天的时钟。
+- 做什么：从例外清单上取下一个文件，修到更严格的检查通过，然后开一个 PR。
+- 触发：一场自动评审运行。一旦例外清单为空，棘轮运行就没有东西可取，迁移就完成了。
 
-One small PR a day keeps human review cheap, and the check only ever gets stricter.
+一天一个小 PR，让人工评审保持廉价，而且检查只会越来越严格。
 
-## Users report bugs nobody reads
+## 用户报告没人读的 bug
 
-A feedback button in the app is a ticket source: it files each report as a ticket with the explore label already on it. The explore run does the rest.
+应用里的一个反馈按钮就是一个工单来源：它把每份报告提交成一张工单，且已经带着 explore 标签。探索运行做剩下的事。
 
-## Production problems are found late
+## 生产问题发现得太晚
 
-A monitor (slow queries, error rates) is a ticket source. It files a ticket per problem, and comments on the open ticket instead when it sees the same problem again. After a fix merges, it reopens the ticket if the problem persists.
+一个监控器（慢查询、错误率）是一个工单来源。它为每个问题提交一张工单，但当它再次看到同一个问题时，改为在那张开放的工单上评论。一次修复合并后，如果问题仍然存在，它会重新打开那张工单。
 
-## The factory's own runs fail
+## 工厂自己的运行失败了
 
-**Fix task**
-- Trigger: the orchestrator reports a failed run.
-- Does: files the failing log as a ticket, and attempts a fix as a PR when the failure is fixable.
-- Triggers: an automated review run. A failure in a fix run's own work triggers nothing, so fixes never chain. Because the fix changes the factory itself, it always gets human review.
+**修复任务**
+- 触发器：编排器报告一场失败的运行。
+- 做什么：把失败的日志提交成一张工单，并在失败可修复时尝试以一个 PR 修复。
+- 触发：一场自动评审运行。一次修复运行自己的工作里的失败不触发任何东西，所以修复永不串接。因为修复改变的是工厂本身，它总是得到人工评审。
 
-## The codebase drifts
+## 代码库漂移
 
-**Architecture task**
-- Trigger: a nightly clock.
-- Does: scans recent changes for refactoring candidates and files them as one ticket.
-- Triggers: nothing. A human picks a candidate and labels it, which starts the usual chain.
+**架构任务**
+- 触发器：一个每晚的时钟。
+- 做什么：扫描最近的改动寻找重构候选，并把它们提交成一张工单。
+- 触发：什么都不触发。人挑一个候选并打上标签，这会启动通常的链条。
 
-## The same mistakes keep coming back
+## 同样的错误反复出现
 
-**Retro task**
-- Trigger: a PR merges, throttled to one merged PR in ten.
-- Does: reads the PR, its ticket, its automated reviews and its run logs, and proposes changes to the factory's own instructions as a PR.
-- Triggers: an automated review run.
+**Retro 任务**
+- 触发器：一个 PR 合并，节流到每十个合并的 PR 里一个。
+- 做什么：读那个 PR、它的工单、它的自动评审和它的运行日志，并以一个 PR 提议改动工厂自身的指令。
+- 触发：一场自动评审运行。

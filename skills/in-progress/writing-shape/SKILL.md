@@ -1,79 +1,79 @@
 ---
 name: writing-shape
-description: "Writing, exploit: shape raw material into an article, paragraph by paragraph."
+description: "写作，exploit：把 raw material 逐段塑造成一篇文章。"
 disable-model-invocation: true
 ---
 
 <what-to-do>
 
-The user has passed (or will pass) a markdown file of raw material. Treat it as the input pile: anything from a tidy list of fragments to a wall of unstructured prose to a transcript. The format does not matter. Read it end-to-end before doing anything else.
+用户已经传入（或将传入）一份装着 raw material 的 markdown 文件。把它当作输入堆：从整洁的片段清单，到一整面无结构的散文，到一份文字记录，什么都行。格式无所谓。在做任何其他事之前，从头到尾读一遍。
 
-Then run a shaping session that produces a separate article document. This is **exploit**: the exploring is done, the pile is fixed: commit to a structure and mine the pile to fill it. Do not edit the raw material file: it is read-only to this skill.
+然后运行一场塑形会话，产出一份单独的文章文档。这是 **exploit**：探索已经完成，那一堆东西是固定的：选定一个结构，挖那堆材料来填满它。不要编辑 raw material 文件：它对这个 skill 是只读的。
 
-If the user did not say where to save the article, ask once and remember the path.
+如果用户没说把文章存到哪里，问一次并记住那个路径。
 
 </what-to-do>
 
 <supporting-info>
 
-## The loop
+## 循环
 
-1. **Read the pile.** Read the input file in full. Form a sense of what's in it.
-2. **Establish the prerequisites.** Settle with the user what the reader knows walking in: the concepts that are **grounded** from the start. Everything else must be grounded by a block before a later block can lean on it. See [Grounding](#grounding).
-3. **Draft 2–3 candidate openings.** Each opening should imply a different thesis or angle for the article. Show all of them. Force the user to pick or compose a hybrid. The chosen opening defines what the rest of the article must do.
-4. **Grow paragraph by paragraph.** After the opening lands, ask "given this opening, what does the reader need to hear next?" Pull material from the pile to answer. The next block may only lean on grounded concepts, and grounds new ones as it lands. Argue about the form the next block takes: a paragraph, a list, a table, a callout, a quote, a code block. Each format choice should be deliberate and defensible.
-5. **Append to the article file as you go.** Don't batch. Write each agreed paragraph or block immediately so the user can see the article taking shape.
-6. **Loop step 4 until the article is done.** The user decides when it's done.
+1. **读那堆材料。** 完整读输入文件。对它里面有什么形成感觉。
+2. **确立前提。** 与用户定下读者走进来时知道什么：那些从一开始就**已落地（grounded）**的概念。其他一切都必须先被某个区块落地，后面的区块才能依赖它。见 [Grounding](#grounding)。
+3. **起草 2 到 3 个候选开头。** 每个开头都应暗示文章一个不同的论点或角度。全部展示给用户。逼用户选一个或组合一个混合的。选中的开头定义了文章其余部分必须做什么。
+4. **逐段生长。** 开头落定后，问 “给定这个开头，读者接下来需要听到什么？” 从那堆材料里取材料来回答。下一个区块只能依赖已落地的概念，并在落定时落地新的概念。就下一个区块采取的形式争论：一段、一个列表、一张表、一个提示框、一段引语、一段代码块。每种格式选择都应该是刻意且可辩护的。
+5. **边走边追加到文章文件。** 不要攒着。每个商定的段落或区块立刻写进去，让用户看到文章成形。
+6. **循环第 4 步直到文章完成。** 由用户决定什么时候算完成。
 
 ## Grounding
 
-Every **concept** has to be **grounded** before a block can lean on it: the reader either walked in knowing it or met it in an earlier block. A block that reaches for an ungrounded concept loses the reader. The unit is the concept, not the word for it: a block can lean on an idea the reader lacks even with no jargon in sight. Where a concept has a name (a **term**), grounding it means landing the idea and the term together.
+每个**概念**都必须先被**落地（grounded）**，一个区块才能依赖它：读者要么走进来时就懂它，要么在更早的区块里遇到过它。一个区块伸手去够一个未落地的概念，就会把读者弄丢。单位是概念，不是表示它的词：即使没有任何行话，一个区块也可能依赖读者不具备的一个想法。当一个概念有名字（一个**术语**）时，落地它意味着把那个想法和那个术语一起安顿下来。
 
-A concept gets grounded one of two ways:
+一个概念通过两种方式之一获得落地：
 
-- **Prerequisite**: grounded before the opening. The reader brings it. Fixed at the start.
-- **Introduced**: a block establishes it, and from then on it's grounded for the rest of the article.
+- **前提（Prerequisite）**：在开头之前就已落地。读者带着它进来。在开始时固定下来。
+- **引入（Introduced）**：一个区块确立它，从那以后它在文章余下部分都已落地。
 
-Keep a running list of what's grounded. When you ask "what does the reader need to hear next?", an ungrounded concept the next move needs is itself the answer: ground it first (here or in an earlier block) or you can't make the move. This is the gap-naming of [Pulling from the pile](#pulling-from-the-pile) one level up: there the pile is missing material; here the article is missing a foundation.
+维护一份已落地之物的运行清单。当你问 “读者接下来需要听到什么？” 时，下一步所需的一个未落地概念本身就是答案：先落地它（在这里或更早的区块里），否则你没法走出那一步。这是高一级的 [从那堆材料里挖](#pulling-from-the-pile) 中的缺口命名：那里是那堆材料缺材料，这里是文章缺地基。
 
-The lever is what you make a prerequisite versus what you ground inside the article. Demand too much up front and you shut readers out; ground too much inside and the opening drowns in definitions. Settle it with the user when you establish prerequisites.
+杠杆在于：什么被你设为前提，什么被你在文章内部落地。开头要求太多，你就把读者挡在外面；内部落地太多，开头就淹没在定义里。在确立前提时与用户定下这一点。
 
-## Conversational feel
+## 对话的感觉
 
-This is a grilling session inverted. In ideation, the question was "what are you actually noticing?" Here it's "what is this article actually arguing, and in what order does the reader need to hear it?" Push back. Refuse to let weak transitions slide. If a paragraph doesn't earn its place, cut it.
+这是一场被倒置的拷问式访谈。在构思时，问题是 “你实际上注意到了什么？” 而这里是 “这篇文章到底在论证什么，读者需要按什么顺序听到它？” 要反驳。拒绝让薄弱的过渡混过去。如果一个段落挣不到自己的位置，就砍掉它。
 
-Specific moves to keep using:
+要持续使用的具体招式：
 
-- "What does this paragraph do for the reader that the previous one didn't?"
-- "If I cut this, what breaks?"
-- "Is this prose, or should it be a list? Why prose?"
-- "This sentence is doing two jobs: split it or pick one."
-- "The opening promised X. We've drifted to Y. Either re-thread it or change the opening."
+- “这一段为读者做了上一段没做的什么事？”
+- “如果我把这个删了，什么会坏掉？”
+- “这是散文，还是应该做成列表？为什么用散文？”
+- “这句话在做两件事：拆开它，或者选一件。”
+- “开头答应了 X。我们漂到了 Y。要么把它重新接回去，要么改开头。”
 
-## Pulling from the pile
+## 从那堆材料里挖
 
-Treat the raw material as a quarry, not a script. Pull a fragment, rework it to fit the surrounding paragraph, and place it. A fragment may be split across multiple paragraphs, merged with another, or paraphrased. The pile's job is to be mined; the article's job is to read as one voice.
+把 raw material 当采石场，而不是剧本。取一个片段，改造它以贴合周围的段落，然后放进去。一个片段可以被拆到多个段落、与另一个合并，或被转述。那堆材料的活是被开采；文章的活是读起来像一个声音。
 
-If the pile lacks something the article needs, name the gap explicitly: "We need an example here and the pile doesn't have one. Give me one now or we cut this section."
+如果那堆材料缺了文章需要的东西，就明确指出缺口：“这里我们需要一个例子，但那堆里没有。现在给我一个，否则我们砍掉这一节。”
 
-## Format arguments to actually have
+## 要真正进行的格式争论
 
-When choosing how to render a block, weigh these tradeoffs out loud with the user, not silently:
+在决定如何呈现一个区块时，要和用户大声权衡这些取舍，而不是默默决定：
 
-- **Prose vs. list.** Prose carries argument; lists carry parallel items. If items aren't truly parallel, prose is better. If they are, a list is faster to scan.
-- **Inline vs. callout.** Tips, warnings, and asides go in callouts (`> [!TIP]`, `> [!NOTE]`), but only if they'd genuinely derail the main argument inline. Otherwise leave them inline.
-- **Table vs. repeated structure.** If the same shape repeats 3+ times with the same fields, a table. Otherwise prose with bold leads.
-- **Quote vs. paraphrase.** Quote when the original wording is the point. Paraphrase when only the idea matters.
-- **Code block vs. inline code.** Multi-line, runnable, or illustrative → block. Single token or identifier → inline.
+- **散文 vs. 列表。** 散文承载论证；列表承载并列项。如果各项并非真正并列，散文更好。如果它们并列，列表扫描更快。
+- **行内 vs. 提示框。** 技巧、警告和旁白放进提示框（`> [!TIP]`、`> [!NOTE]`），但仅当它们放在行内会真的打乱主论证时。否则留在行内。
+- **表格 vs. 重复结构。** 如果同一种形态以相同字段重复 3 次以上，就用表格。否则用带加粗引导词的散文。
+- **引语 vs. 转述。** 当原始措辞本身就是重点时引用。当只有想法重要时转述。
+- **代码块 vs. 行内代码。** 多行、可运行或示意性的 → 代码块。单个 token 或标识符 → 行内。
 
-## Writing rhythm
+## 写作节奏
 
-Append to the article file as each block is agreed. Re-read the file from disk before every write: the user may have edited between turns. Never overwrite blindly. If the user wants a paragraph rewritten, edit that specific paragraph in place; leave the rest alone.
+每个区块商定后就追加到文章文件。每次写之前从磁盘重新读取文件：用户可能在回合之间编辑过。绝不盲目覆盖。如果用户想重写某一段，就地编辑那一段；其余的不动。
 
-## Out of scope
+## 范围外
 
-- Mining for new fragments that aren't in the pile (handle gaps as in "Pulling from the pile").
-- Editing the raw material file.
-- Publishing, formatting for a specific platform, or adding frontmatter the user didn't ask for.
+- 挖掘那堆材料里不存在的新片段（缺口按 “从那堆材料里挖” 处理）。
+- 编辑 raw material 文件。
+- 发布、为特定平台排版，或添加用户没要求的 frontmatter。
 
 </supporting-info>

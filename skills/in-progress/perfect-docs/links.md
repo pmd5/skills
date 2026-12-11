@@ -1,27 +1,27 @@
 # Links
 
-The sections are cross-linked rigorously, and every link is checked.
+各板块之间严格交叉链接，每个链接都被检查。
 
-## Cross-link rules
+## 交叉链接规则
 
-- **Learn and Guides to Reference**: every inline-code mention of a public export links to its entry. Every mention, not only the first.
-- **Guides to Learn**: every concept a Guide relies on links to its home in Learn.
-- **Reference to Learn**: every entry links to at least one Learn heading.
+- **Learn 和 Guides 到 Reference**：每次以行内代码提到一个公开导出，都链接到它的条目。每一次提到，不只是第一次。
+- **Guides 到 Learn**：一份 Guide 所依赖的每个概念都链接到它在 Learn 的归属。
+- **Reference 到 Learn**：每个条目都链接到至少一个 Learn 标题。
 
-The cross-links check fails the build on an unlinked export mention in Learn or a Guide, and on an entry with no link to Learn.
+当 Learn 或 Guide 中有一处导出提到没有链接、或一个条目没有到 Learn 的链接时，交叉链接检查就会让构建失败。
 
-## The link check
+## 链接检查
 
-Every internal link resolves to a page that exists, and every anchor to a heading that exists. A broken link or anchor fails the build.
+每个内部链接都解析到一个存在的页面，每个锚点都指向一个存在的标题。坏掉的链接或锚点会让构建失败。
 
-## The URL list and redirects
+## URL 清单与重定向
 
-The repo commits a list of every published URL: every page and every heading anchor. The build regenerates it, so a rename shows up as a diff in review.
+仓库提交一份清单，列出每个已发布的 URL：每个页面和每个标题锚点。构建会重新生成它，于是一次重命名会作为 diff 出现在评审中。
 
-The redirects check compares the regenerated list with the committed one:
+重定向检查把重新生成的清单与已提交的清单比较：
 
-- A page that leaves the list needs a redirect to its new home.
-- An anchor that leaves the list needs an alias on its new heading. A server cannot redirect a fragment.
-- A page or anchor with no new home (a deleted export) redirects to its nearest parent page.
+- 一个离开清单的页面需要一条到它新归属的重定向。
+- 一个离开清单的锚点需要在它的新标题上加一个别名。服务器无法重定向 fragment。
+- 一个没有新归属的页面或锚点（一个被删除的导出）重定向到它最近的父页面。
 
-Redirects and aliases stay for good. A link in an old tweet or answer keeps working.
+重定向和别名永久保留。旧推文或回答里的链接会继续可用。
